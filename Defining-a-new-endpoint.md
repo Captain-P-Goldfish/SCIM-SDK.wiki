@@ -100,4 +100,4 @@ This example defines an endpoint for the resource named "Role" defined in the sc
 }
 ```
 
-With this your are good to go. This will define a new endpoint in the `ResourceEndpoint` instance. All you have to do is to create an `EndpointDefinition` instance that receives these json documents as parameters as well as an implementation that extends `ResourceHandler` and you can call: `resourceEndpoint.registerEndpoint(roleEndpoint)`.
+With this your are good to go. This will define a new endpoint in the `ResourceEndpoint` instance. All you have to do is to create an `EndpointDefinition` instance that receives these json documents as parameters as well as an implementation that extends `ResourceHandler`. Afterwards you should call: `resourceEndpoint.registerEndpoint(roleEndpoint)`.
