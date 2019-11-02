@@ -19,5 +19,28 @@ If you for some reason do not want to provide these endpoints you will be able t
 
 So back to the ```ResourceEndpoint``` it also needs ```EndpointDefinitions```. An ```EndpointDefinition``` is registration type that contains a resource-type schema the main-schema definition of the resource and optional schema-extensions as well as a custom implementation that will handle the resource by storing, reading, updating or deleting it from a database.
 
+## defining new endpoints
 
+How to define new endpoints can be looked up [here](https://github.com/Captain-P-Goldfish/SCIM/wiki/Defining-a-new-endpoint). 
 
+## how to use the `ResourceEndpoint`
+
+using the resource endpoint could not be any easier. Create a webapplication that has a single endpoint that reacts on all requests to your SCIM baseUrl e.g.: _https://example.com/scim/v2/*_ So the endpoint should get all calls that extend this URI
+
+* _https://example.com/scim/v2/Users_
+* _https://example.com/scim/v2/Users?startIndex=1&count=50_
+* _https://example.com/scim/v2/Users/123456_
+* _https://example.com/scim/v2/Groups_
+* _https://example.com/scim/v2/Groups/123456_
+
+now call the method `resourceEndpoint.handleRequest("https://example.com/scim/v2/Users?startIndex=1&count=50", HttpMethod.GET, null)`.
+
+The request will automatically be parsed processed and delegate to your `ResourceHandler` implemantation for `User` instances. Eventually a `ScimResponse` is returned. Any exceptions that extend 'java.lang.Exception' will be catched and be wrapped by a `ScimResponse`. the `ScimResponse` object allows you to build a a jax-rs `Response` that can be used to directly return it from your defined endoint.
+
+---
+
+### NOTE
+
+do not worry, this framework does not deliver a jax-rs provider so you can choose the implementation yourself
+
+---
