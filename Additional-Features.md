@@ -1,0 +1,9 @@
+this project comes with some additional features not directly defined by RFC7643 or RFC7644.
+
+#### the `attributes` parameter
+the `attributes` parameter can be used to define attributes that must be returned by the service provider. This must e.g. be used if a schema definition defines attributes that have a `returned` value of `request`. These attributes will only be returned if the client directly asks for them. But defining the `attributes` parameter just to get the attributes with the `returned` value of `request` would lead the service provider into the position that only the minimal set should be returned which are all attributes with a `returned` value of `always` plus the attributes defined in the `attributes` parameter. To make this problem easier for you it is possible to add the resource-uri into the `attributes` parameter which will then return the full dataset, e.g.:  **urn:ietf:params:scim:schemas:core:2.0:User**
+
+#### Auto filtering
+normally a framework like this will not be able to filter your resources because the resources are stored within a database and if this is the case you are discouraged to use this feature. But if you may have simple resource set that does not exceed a certain size and is kept in an in memory map or something similiar you may activate the `autoFiltering` feature. `autoFiltering` is a feature that can be enabled per resource type. If you called the registration method `resourceEndpoint.registerEndpoint(endpointDefinition)` you will receive a `ResourceType` instance on which you may enable this feature. 
+
+Please note that `autoFiltering` will only work if the `ServiceProvider` configuration instance has set its support for filtering to **_true_**
