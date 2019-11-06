@@ -7,3 +7,40 @@ the `attributes` parameter can be used to define attributes that must be returne
 normally a framework like this will not be able to filter your resources because the resources are stored within a database and if this is the case you are discouraged to use this feature. But if you may have simple resource set that does not exceed a certain size and is kept in an in memory map or something similiar you may activate the `autoFiltering` feature. `autoFiltering` is a feature that can be enabled per resource type. If you called the registration method `resourceEndpoint.registerEndpoint(endpointDefinition)` you will receive a `ResourceType` instance on which you may enable this feature. 
 
 Please note that `autoFiltering` will only work if the `ServiceProvider` configuration instance has set its support for filtering to **_true_**
+
+#### Auto sorting (@since 1.1.0)
+auto sorting works the same way as auto filtering. It is possible to enable this feature for a specific resource type causing the application to execute sorting automatically if the client provided a "sortBy" parameter in the request. Auto sorting is executed directly after the filtering process and requires the sort-feature in the service provider configuration to be set to supported.
+
+#### singleton endpoints (@since 1.1.0)
+this feature can be enabled per resource type. it does nothing else but delegating all requests that would normally trigger the list-resources method to the get-resources method. This feature is by default activated on the /ServiceProviderConfig endpoint. But lets say you got different realms with different service provider configurations and you want to provide the possibility to read all service provider configurations with the list-resource request. Than simply deactivate the feature on the ResourceType object or override the resource type schema with a new json document in which this feature is disabled.
+
+##### example of resource type with features
+```json
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
+  ],
+  "schema": "urn:ietf:params:scim:schemas:core:2.0:ResourceType",
+  "id": "ResourceType",
+  "name": "ResourceType",
+  "description": "ResourceType",
+  "endpoint": "/ResourceTypes",
+  "schemaExtensions": [
+    {
+      "schema": "urn:gold:params:scim:schemas:extension:url:2.0:ResourceTypeFeatures",
+      "required": false
+    }
+  ],
+  "urn:gold:params:scim:schemas:extension:url:2.0:ResourceTypeFeatures": {
+    "singletonEndpoint": false,
+    "autoFiltering": true,
+    "autoSorting": true
+  },
+  "meta": {
+    "resourceType": "ResourceType",
+    "created": "2019-10-18T14:51:11+02:00",
+    "lastModified": "2019-10-18T14:51:11+02:00",
+    "location": "/ResourceTypes/ResourceType"
+  }
+}
+```
