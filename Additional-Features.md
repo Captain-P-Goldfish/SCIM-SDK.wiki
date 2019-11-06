@@ -20,27 +20,21 @@ this feature can be enabled per resource type. it does nothing else but delegati
   "schemas": [
     "urn:ietf:params:scim:schemas:core:2.0:ResourceType"
   ],
-  "schema": "urn:ietf:params:scim:schemas:core:2.0:ResourceType",
-  "id": "ResourceType",
-  "name": "ResourceType",
-  "description": "ResourceType",
-  "endpoint": "/ResourceTypes",
-  "schemaExtensions": [
-    {
-      "schema": "urn:gold:params:scim:schemas:extension:url:2.0:ResourceTypeFeatures",
-      "required": false
-    }
-  ],
+  "schema": "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig",
+  "id": "ServiceProviderConfig",
+  "name": "ServiceProviderConfig",
+  "description": "the service providers configuration",
+  "endpoint": "/ServiceProviderConfig",
   "urn:gold:params:scim:schemas:extension:url:2.0:ResourceTypeFeatures": {
-    "singletonEndpoint": false,
-    "autoFiltering": true,
-    "autoSorting": true
+    "singletonEndpoint": true,
+    "autoFiltering": false,
+    "autoSorting": false
   },
   "meta": {
     "resourceType": "ResourceType",
     "created": "2019-10-18T14:51:11+02:00",
     "lastModified": "2019-10-18T14:51:11+02:00",
-    "location": "/ResourceTypes/ResourceType"
+    "location": "/ResourceTypes/ServiceProviderConfig"
   }
 }
 ```
