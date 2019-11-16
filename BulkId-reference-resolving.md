@@ -1,3 +1,5 @@
+## Feature available since 1.1.0
+
 This page will describe what is necessary to set bulkId's within a resource and what are the restrictions. Unfortunately the resolving for bulkId's was inaccurately defined in RFC7644 which is why I was forced to make my own assumptions in specific cases.
 
 1. bulkId references can only be set on complex-type definitions that define the following two attributes:
