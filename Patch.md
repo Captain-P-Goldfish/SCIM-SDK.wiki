@@ -56,6 +56,31 @@ imagine the following request
 {
   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
   "Operations" : [ {
+    "path" : "name",
+    "op" : "add",
+    "value" : [ "{\"givenName\": \"Carlos\", \"familyName\": \"Norris\"}" ]
+  } ]
+}
+```
+#### **add**:
+* "name" present
+  * the values "givenName" and "familyName" are added to the existing name-attribute
+* "name" **not** present
+  * the name attribute is added with the two values "givenName" and "familyName"
+
+#### **replace**
+* "name" present
+  * the whole name attribute is replaced so that only a name attribute with the values "givenName" and "familyName" remains
+* "name" **not** present
+  * the name attribute is added with the two values "givenName" and "familyName"
+
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
     "path" : "name.givenName",
     "op" : "add",
     "value" : [ "Carlos" ]
@@ -69,6 +94,31 @@ imagine the following request
    * the attribute is replaced
 * "name.givenName" **not** present
    * the attribute is added
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails",
+    "op" : "add",
+    "value" : [ "{\"value\": \"chuck@norris.com\", \"type\": \"work\"}", 
+                "{\"value\": \"for_home@norris.com\", \"type\": \"home\"}" ]
+  } ]
+}
+```
+#### **add**
+* "emails" present
+  * two new complex email-nodes are added to the "emails"-attribute array
+* "emails" **not** present
+  * the emails attribute is created and the new email-nodes are added to it
+
+#### **replace**
+* "emails" present
+  * the whole emails-array is exchanged for the given two new email-nodes
+* "emails" **not** present
+  * the emails attribute is created and the new email-nodes are added to it
 
 ---
 
