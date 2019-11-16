@@ -112,4 +112,9 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
   * a new "stringarray" attribute is created in **each existing** "multivalued"-node with the values "hello" and "world"
 
 #### **replace**:
-* 
+* "multivalued" **not** present
+  * a bad request is returned because there are no complex nodes on which an attribute could be replaced
+* "multivalued.stringarray" present
+  * the "stringarray" attributes of **each existing** "multivalued"-node is replaced with a new array containing the two values "hello" and "world"
+* "multivalued.stringarray" **not** present
+  * a new "stringarray" attribute containing the two values "hello" and "world" is created for **each existing** "multivalued"-node
