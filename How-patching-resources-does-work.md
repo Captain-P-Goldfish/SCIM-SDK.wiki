@@ -5,7 +5,7 @@ Patch was implemented as defined in RFC7644 section 3.5.2 but some parts of patc
 ---
 **NOTE:**
 
-In case that a **_patch_**-operation is executed the update method is eventually called with the patched resource. Do not set the **_lastModified_** value manually in the meta-attribute! The values is changed automatically by the framework according to the rules of RFC7644 meaning that the **_lastModified_** value is only changed if an effective change was made. If no change occured on the resource the **_lastModified_** value is not touched. So you should override this value within your database with the value you received from the patch operation.
+In case that a **_patch_**-operation is executed the update method is eventually called with the patched resource.
 
 ---
 
@@ -168,3 +168,41 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
   * the "stringarray" attributes of **each existing** "multivalued"-node is replaced with a new array containing the two values "hello" and "world"
 * "multivalued.stringarray" **not** present
   * a new "stringarray" attribute containing the two values "hello" and "world" is created for **each existing** "multivalued"-node
+
+---
+
+this have been the easy patch operations. Now we are coming to the more complex operations with filter-expressions
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "userName[type eq "work"]",
+    "op" : "add",
+    "value" : [ "chuck" ]
+  } ]
+}
+```
+* throws simply a bad request because its an invalid filter. The attribute "userName" is a simple attribute and therefore an attribute with the scheme "userName.type" does not exist
+
+---
+ 
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "name[givenName eq "work"].familyName",
+    "op" : "add",
+    "value" : [ "chuck" ]
+  } ]
+}
+```
+#### **add**, **replace**
+* "name" **not** present
+  * nothing happens resource remains unchanged
+* "name.givenName" **not** present
+  * nothing happens resource remains unchanged
+* "name.givenName" present and filter matches
+  * the attribute "familyName" is added to the name-attribute
+* "name.givenName" present and filter does **not** match
+  * nothing happens resource remains unchanged
