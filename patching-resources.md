@@ -171,6 +171,7 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 
 ---
 
+### filter _path_ values
 this have been the easy patch operations. Now we are coming to the more complex operations with filter-expressions
 
 ```json
