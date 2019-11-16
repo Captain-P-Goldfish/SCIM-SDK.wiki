@@ -282,6 +282,3 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 * "multivalued.stringarray" **not** present
   * bad request is returned for no target found
   
-
-
-#### **replace**
