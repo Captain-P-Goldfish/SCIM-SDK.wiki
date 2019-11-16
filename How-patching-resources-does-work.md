@@ -177,7 +177,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 {
   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
   "Operations" : [ {
-    "path" : "userName[type eq "work"]",
+    "path" : "userName[type eq \"work\"]",
     "op" : "add",
     "value" : [ "chuck" ]
   } ]
@@ -191,7 +191,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 {
   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
   "Operations" : [ {
-    "path" : "name[givenName eq "work"].familyName",
+    "path" : "name[givenName eq \"work\"].familyName",
     "op" : "add",
     "value" : [ "chuck" ]
   } ]
@@ -199,10 +199,89 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### **add**, **replace**
 * "name" **not** present
-  * nothing happens resource remains unchanged
+  * bad request is returned for "no target"
 * "name.givenName" **not** present
-  * nothing happens resource remains unchanged
+  * bad request is returned for "no target"
 * "name.givenName" present and filter matches
   * the attribute "familyName" is added to the name-attribute
 * "name.givenName" present and filter does **not** match
-  * nothing happens resource remains unchanged
+  * bad request is returned for "no target"
+
+---
+ 
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails[value eq \"123456\"].type",
+    "op" : "add",
+    "value" : [ "home" ]
+  } ]
+}
+```
+
+#### **add**, **replace**
+* "emails" **not** present
+  * a bad request is returned for no target was found
+* "emails.value" present and filter matches
+  * the type-value of all nodes that have a "value" attribute with "123456" will be changed to "home"
+* "emails.value" present and filter does not match
+  * a bad request is returned for no target was found
+
+---
+ 
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails[value eq \"max.mustermann@muster.de\"]",
+    "op" : "replace",
+    "value" : [ "{\"value\": \"chuck@norris.com\", \"type\": \"work\"}" ]
+  } ]
+}
+```
+#### add
+* "emails" **not** present
+  * a bad request is returned for no target found
+* "emails.value" present and filter matches
+  * all matching nodes will have the attributes value and type added/replaced
+* "emails.value" present and filter does not match
+  * a bad request is returned for no target found
+
+
+---
+
+In the standard resources defined in RFC7643 "User" and "Group" you will not find any declarations of simple-arrays. But imagine the following patch operation
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "multivalued[stringarray eq \"hello\" and stringarray eq \"world\"].stringarray",
+    "op" : "add",
+    "value" : [ "dooms", "day" ]
+  } ]
+}
+```
+#### **add**
+* "multivalued" **not** present
+  * bad request is returned for no target found
+* "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
+  * the values "dooms" and "day" will be added to the stringarray attribute
+* "multivalued.stringarray" present and filter does not match
+  * bad request is returned for no target found
+* "multivalued.stringarray" **not** present
+  * bad request is returned for no target found
+
+#### **replace**
+* "multivalued" **not** present
+  * bad request is returned for no target found
+* "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
+  * the stringarray replace all its values for the two values "dooms" and "day"
+* "multivalued.stringarray" present and filter does not match
+  * bad request is returned for no target found
+* "multivalued.stringarray" **not** present
+  * bad request is returned for no target found
+  
+
+
+#### **replace**
