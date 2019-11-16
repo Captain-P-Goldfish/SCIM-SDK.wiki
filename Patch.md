@@ -1,0 +1,115 @@
+## How Patch is handled:
+
+Patch was implemented as defined in RFC7644 section 3.5.2 but some parts of patch were not described or just vague which is why this page shall demonstrate how patch within this implementation is handled.
+
+---
+**NOTE:**
+
+In case that a **_patch_**-operation is executed the update method is eventually called with the patched resource. Do not set the **_lastModified_** value manually in the meta-attribute! The values is changed automatically by the framework according to the rules of RFC7644 meaning that the **_lastModified_** value is only changed if an effective change was made. If no change occured on the resource the **_lastModified_** value is not touched. So you should override this value within your database with the value you received from the patch operation.
+
+---
+
+In case that the client uses either the **_add_** or the **_replace_** operation and omits the **_path_** attribute only a single value is allowed which must be a complex json node that describes the resource itself. In this case there are only a few differences between **_add_** and **_replace_**:
+
+* In case of simple attributes as "userName" or "locale" there is no difference between **_add_** and **_replace_**
+* In case of simple array types the both operations do exactly what you would expect:
+  * **_add_**: adds the given values to the array
+  * **_replace_**: replaces the whole array with the values in the patch operation
+* In case of complex types e.g. "name":
+  * **_add_**: adds the single inner simple attributes from the given value into the already existing complex node.
+  * **_replace_**: replaces the whole complex node
+* In case of multi valued complex types e.g. "emails":
+  * **_add_**: adds the given complex nodes to the emails-array
+  * **_replace_**: replaces the whole array with the given email-representations
+
+
+But the more interesting part is if a **_path_**-attribute has been given. This has been seperated into two cases
+ 1. simple **_path_** values e.g.: "userName" or "name.givenName" or "emails.value"
+ 2. filter **_path_** values e.g.: "name[givenName eq "Norris"].familyName or "emails[displayName sw "Kn"]"
+
+We will start with the first case:
+### simple _path_ values
+The short description is that this case behaves almost exactly as the way without a path attribute. The difference here is that dependent on the target type several values are allowed or not
+
+---
+
+imagine the following request
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "userName",
+    "op" : "add",
+    "value" : [ "chuck" ]
+  } ]
+}
+```
+#### **add**, **replace**:
+* "userName" present
+   * the attribute is replaced
+* "userName" **not** present
+   * the attribute is added
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "name.givenName",
+    "op" : "add",
+    "value" : [ "Carlos" ]
+  } ]
+}
+```
+#### **add**, **replace**:
+* "name" **not** present
+   * the attribute name is created
+* "name.givenName" present
+   * the attribute is replaced
+* "name.givenName" **not** present
+   * the attribute is added
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails.type",
+    "op" : "add",
+    "value" : [ "work" ]
+  } ]
+}
+```
+#### **add**, **replace**:
+* "emails" **not** present
+  * a bad request is returned because no email nodes are present in the "emails" attribute
+* "emails.type" present
+  * the attribute is replaced within **each existing** email-node
+* "emails.type" **not** present
+  * the attribute is added within **each existing** email-node
+
+---
+
+In the standard resources defined in RFC7643 "User" and "Group" you will not find any declarations of simple-arrays. But imagine the following patch operation
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "multivalued.stringarray",
+    "op" : "add",
+    "value" : [ "hello", "world" ]
+  } ]
+}
+```
+#### **add**:
+* "multivalued" **not** present
+  * a bad request is returned because there are no complex nodes to which an attribute could be added
+* "multivalued.stringarray" present
+  * the values "hello" and "world" are added to **each existing** "multivalued.stringarray"-node
+* "multivalued.stringarray" **not** present
+  * a new "stringarray" attribute is created in **each existing** "multivalued"-node with the values "hello" and "world"
+
+#### **replace**:
+* 
