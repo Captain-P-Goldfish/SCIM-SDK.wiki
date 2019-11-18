@@ -5,7 +5,7 @@ Patch was implemented as defined in RFC7644 section 3.5.2 but some parts of patc
 ---
 **NOTE:**
 
-In case that a **_patch_**-operation is executed the patch-operation will call the get-resource-method and will then execute the patch operation on the returned resource. Eventually the update method is called with the patched resource.
+In case that a **_patch_**-operation is executed the patch-operation will call the get-resource-method and will then execute the patch operation on the returned resource. Eventually the update method is called with the patched resource. The update method is only called under the circumstance that the resource was effectively changed. If the patch operation did not give any changes the update method will not be called!
 
 ---
 
