@@ -134,7 +134,7 @@ imagine the following request
 ```
 #### **add**, **replace**:
 * "emails" **not** present
-  * a bad request is returned because no email nodes are present in the "emails" attribute
+  * nothing happens and a http 200 is returned. (All type values should have been changed to "work" but there are no nodes to change is not directly an error)
 * "emails.type" present
   * the attribute is replaced within **each existing** email-node
 * "emails.type" **not** present
@@ -155,7 +155,7 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 ```
 #### **add**:
 * "multivalued" **not** present
-  * a bad request is returned because there are no complex nodes to which an attribute could be added
+  * nothing happens and a http 200 is returned. (All type values should have been changed to "work" but there are no nodes to change is not directly an error)
 * "multivalued.stringarray" present
   * the values "hello" and "world" are added to **each existing** "multivalued.stringarray"-node
 * "multivalued.stringarray" **not** present
@@ -163,7 +163,7 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 
 #### **replace**:
 * "multivalued" **not** present
-  * a bad request is returned because there are no complex nodes on which an attribute could be replaced
+  * nothing happens and a http 200 is returned. (All type values should have been changed to "work" but there are no nodes to change is not directly an error)
 * "multivalued.stringarray" present
   * the "stringarray" attributes of **each existing** "multivalued"-node is replaced with a new array containing the two values "hello" and "world"
 * "multivalued.stringarray" **not** present
@@ -200,9 +200,9 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### **add**, **replace**
 * "name" **not** present
-  * bad request is returned for "no target"
+  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match the condition is actually met)
 * "name.givenName" **not** present
-  * bad request is returned for "no target"
+  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match the condition is actually met)
 * "name.givenName" present and filter matches
   * the attribute "familyName" is added to the name-attribute
 * "name.givenName" present and filter does **not** match
@@ -223,7 +223,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 
 #### **add**, **replace**
 * "emails" **not** present
-  * a bad request is returned for no target was found
+  * nothing happens and a http 200 is returned. (All type values should have been changed to but there are no nodes to change is not directly an error)
 * "emails.value" present and filter matches
   * the type-value of all nodes that have a "value" attribute with "123456" will be changed to "home"
 * "emails.value" present and filter does not match
@@ -243,7 +243,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### add
 * "emails" **not** present
-  * a bad request is returned for no target found
+  * nothing happens and a http 200 is returned. (All type values should have been changed but there are no nodes to change is not directly an error)
 * "emails.value" present and filter matches
   * all matching nodes will have the attributes value and type added/replaced
 * "emails.value" present and filter does not match
@@ -265,7 +265,7 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 ```
 #### **add**
 * "multivalued" **not** present
-  * bad request is returned for no target found
+  * nothing happens and a http 200 is returned. (All values should have been changed but there are no nodes to change is not directly an error)
 * "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
   * the values "dooms" and "day" will be added to the stringarray attribute
 * "multivalued.stringarray" present and filter does not match
@@ -275,7 +275,7 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 
 #### **replace**
 * "multivalued" **not** present
-  * bad request is returned for no target found
+  * nothing happens and a http 200 is returned. (All values should have been changed but there are no nodes to change is not directly an error)
 * "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
   * the stringarray replace all its values for the two values "dooms" and "day"
 * "multivalued.stringarray" present and filter does not match
