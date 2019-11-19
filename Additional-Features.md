@@ -8,10 +8,10 @@ normally a framework like this will not be able to filter your resources because
 
 Please note that `autoFiltering` will only work if the `ServiceProvider` configuration instance has set its support for filtering to **_true_**
 
-#### Auto sorting (@since 1.1.0)
+#### Auto sorting
 auto sorting works the same way as auto filtering. It is possible to enable this feature for a specific resource type causing the application to execute sorting automatically if the client provided a "sortBy" parameter in the request. Auto sorting is executed directly after the filtering process and requires the sort-feature in the service provider configuration to be set to supported.
 
-#### singleton endpoints (@since 1.1.0)
+#### singleton endpoints
 this feature can be enabled per resource type. it does nothing else but delegating all requests that would normally trigger the list-resources method to the get-resources method. This feature is by default activated on the /ServiceProviderConfig endpoint. But lets say you got different realms with different service provider configurations and you want to provide the possibility to read all service provider configurations with the list-resource request. Than simply deactivate the feature on the ResourceType object or override the resource type schema with a new json document in which this feature is disabled.
 
 ##### example of resource type with features
