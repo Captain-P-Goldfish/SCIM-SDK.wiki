@@ -26,6 +26,7 @@ When implementing e.g. a `UserHandler` class that extends the class `ResourceHan
 If returned to the client the client can add either one of the http request headers
 1. `If-Match`
 2. `If-None-Match`
+
 the framework will evaluate these headers according to RFC7232.
 
 ### response behaviour
