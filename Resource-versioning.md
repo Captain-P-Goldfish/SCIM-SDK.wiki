@@ -1,3 +1,5 @@
+_@available since 1.1.0_
+
 This page will shortly explain how resource versioning is implemented and how it can be used.
 
 ---
