@@ -36,11 +36,11 @@ the framework will evaluate these headers according to RFC7232.
 
 1. Client used the `If-Match` request header with an etag
    * etag does match
-     * condition is satisfied nothing happens
+     * condition is satisfied request will be executed normally
    * etag does not match
      * http status 412 (Precondition failed) is returned with a dedicated error message that also contains the new etag
-2. Client use the `If-None-Match` request header with an etag
+2. Client used the `If-None-Match` request header with an etag
    * etag does match
      * 304 (Not Modified) with an empty response body is returned
    * etag does not match
-     * condition is satisfied nothing happens
+     * condition is satisfied request will be executed normally
