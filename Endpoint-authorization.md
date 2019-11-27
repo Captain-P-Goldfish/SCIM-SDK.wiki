@@ -1,3 +1,5 @@
+_@available since 1.2.0_
+
 This page will explain how authorization is hanlded on endpoints for specific resource types.
 
 First of all you can set authorization roles directly within the resource type definition. This is useful if you know the required roles for accessing the endpoints in advance. Alternatively you may set the necessary roles within the `ResourceType` instances.
