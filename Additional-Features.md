@@ -82,7 +82,7 @@ Alternatively you can disable the endpoints directly within the resource-type.js
 ## disable resource types (@since 1.2.0)
 You can disable single resource types during runtime and enable them again. All you need to do for this is to either use the `setDisabled(Boolean)` on the `ResourceType` class or to disable any single endpoint for the given resource type by setting all methods to disabled within the `EndpointControlFeature`.
 
-You can even start the application with the endpoints enabled by having the feature set within the resource-type.json file:
+You can even start the application with the endpoints disabled by having the feature set within the resource-type.json file:
 
 ```json
 {
