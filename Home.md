@@ -21,7 +21,7 @@ So back to the ```ResourceEndpoint``` it also needs ```EndpointDefinitions```. A
 
 ## defining new endpoints
 
-How to define new endpoints can be looked up [here](https://github.com/Captain-P-Goldfish/SCIM/wiki/Defining-a-new-endpoint). 
+How to define new endpoints can be looked up [here](https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/Define-a-new-endpoint). 
 
 ## how to use the `ResourceEndpoint`
 
