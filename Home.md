@@ -35,7 +35,7 @@ using the resource endpoint could not be any easier. Create a webapplication tha
 
 now call the method `resourceEndpoint.handleRequest("https://example.com/scim/v2/Users?startIndex=1&count=50", HttpMethod.GET, null)`.
 
-The request will automatically be parsed processed and delegate to your `ResourceHandler` implemantation for `User` instances. Eventually a `ScimResponse` is returned. Any exceptions that extend 'java.lang.Exception' will be catched and be wrapped by a `ScimResponse`. the `ScimResponse` object allows you to build a a jax-rs `Response` that can be used to directly return it from your defined endoint.
+The request will automatically be parsed processed and delegate to your `ResourceHandler` implementation for `User` instances. Eventually a `ScimResponse` is returned. Any exceptions that extend 'java.lang.Exception' will be catched and be wrapped by a `ScimResponse`. the `ScimResponse` object allows you to build a a jax-rs `Response` that can be used to directly return it from your defined endoint.
 
 ---
 
