@@ -17,7 +17,7 @@ By default the following endpoints will be registered automatically on the ```Re
 
 If you for some reason do not want to provide these endpoints you will be able to disable them by overriding their ```EndpointDefinitions```.
 
-So back to the ```ResourceEndpoint``` it also needs ```EndpointDefinitions```. An ```EndpointDefinition``` is registration type that contains a resource-type schema the main-schema definition of the resource and optional schema-extensions as well as a custom implementation that will handle the resource by storing, reading, updating or deleting it from a database.
+So back to the ```ResourceEndpoint``` it also needs ```EndpointDefinitions```. An ```EndpointDefinition``` is a registration type that contains a resource-type schema, the main-schema definition of the resource and optional schema-extensions as well as a custom implementation that will handle the resource by storing, reading, updating or deleting it from a database.
 
 ## defining new endpoints
 
