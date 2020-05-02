@@ -684,6 +684,6 @@ you must provide a simple endpoint for your application that accepts wilcards on
   }
 ```
 
-And we are finished. This was all for it. 
+And we are finished.
 
 If you are able to define a dynamic ResourceHandler for your data-repository you will be able to add new endpoints during runtime by using this dynamic ResourceHandler.
