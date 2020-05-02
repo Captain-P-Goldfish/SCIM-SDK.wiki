@@ -237,3 +237,12 @@ The "ServiceProvider" configuration can be changed during runtime and the change
 5. *_BulkConfig_*: if set to false requests to the BulkEndpoint will cause a status of 501 (NotImplemented)
 6. *_PatchConfig_*: if set to false requests to the PatchEndpoint will cause a status of 501 (NotImplemented)
 7. *_ETagConfig_*: if set to _true_ you should provide a version to each resource within the "meta" attribute. If you do not set the version field the api will calculate an SHA-1 hash on all resources that do not contain a version and fill the version-attribute with the hash value.
+
+
+#### provide a "ResourceNode" implementation
+
+The "ResourceNode" is basically your DTO (data transfer object) implementation. The "ResourceNode" is a jackson "_ObjectNode_" extension and should provide methods you can use to directly access the fields within your JSON structure: 
+
+```java
+TODO
+```
