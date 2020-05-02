@@ -1,10 +1,17 @@
-You need five things to start with the server implementation.
+to start with the server implementation you simply need to perform the following steps:
 
-1. a JSON "Resource Type" definition
-2. a JSON "Resource Schema" definition
-3. a "ServiceProvider" configuration
-4. a "ResourceNode" implementation that is a java object that represents the "Resource Schema"
-5. a "ResourceHandler" implementation to handle your "ResourceNode"
+1. create a JSON "Resource Type" definition
+2. create a JSON "Resource Schema" definition
+3. create a "ServiceProvider" configuration
+4. create a "ResourceNode" implementation that is a java object that represents the "Resource Schema"
+5. create a "ResourceHandler" implementation to handle your "ResourceNode"
+6. create an "EndpointDefinition" object that reads the previous defined schemas
+7. create the ResourceEndpoint instance
+8. register the "EndpointDefinition" on the ResourceEndpoint
+9. create an web-endpoint on your application that has a wildcard behind the scim-endpoint-basepath
+10. call the "ResourceEndpoint" if a client request is received
+
+_**This looks much more as it really is!**_
 
 First of all lets start with a simple "Resource Type" definition:
 
@@ -517,3 +524,166 @@ public class KeystoreHandler extends ResourceHandler<ScimKeystore>
   }
 }
 ```
+
+#### provide an EndpointDefinition
+
+The endpoint definition simply reads the json files and binds them with the "ResourceHandler" implementation. this might look like this:
+
+```java
+package de.captaingoldfish.scim.sdk.sample.common;
+
+import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
+import de.captaingoldfish.scim.sdk.server.endpoints.EndpointDefinition;
+
+
+/**
+ * <br>
+ * <br>
+ * created at: 02.05.2020
+ *
+ * @author Pascal Knüppel
+ */
+public class KeystoreEndpoint extends EndpointDefinition
+{
+
+  /**
+   * the basepath to the resources
+   */
+  private static final String RESOURCE_BASE_PATH = "de/captaingoldfish/scim/sdk/sample/common";
+
+  /**
+   * the location of the keystore resource type definition
+   */
+  private static final String KEYSTORE_RESOURCE_TYPE_LOCATION = RESOURCE_BASE_PATH
+                                                                + "/resourcetypes/keystore-resource-type.json";
+
+  /**
+   * the location of the keystore schema definition
+   */
+  private static final String KEYSTORE_SCHEMA_LOCATION = RESOURCE_BASE_PATH + "/schemas/keystore.json";
+
+  public KeystoreEndpoint()
+  {
+    super(JsonHelper.loadJsonDocument(KEYSTORE_RESOURCE_TYPE_LOCATION),
+          JsonHelper.loadJsonDocument(KEYSTORE_SCHEMA_LOCATION), null, new KeystoreHandler());
+  }
+}
+```
+
+1. The first parameter that is passed to the super constructor is the "Resource Type" definition.
+2. The second parameter is the "Resource Schema" definition
+3. the third parameter is optional and is used if "schemaExtensions" are used. Please refer to RFC7643 for schema extensions or take a look into the project resources in the "scim-sdk-commons" project to the user-resource-type.json file
+4. the last parameter is the "ResourceHandler" implementation.
+
+
+#### create a ResourceEndpoint instance
+
+The "ResourceEndpoint" is the main instance, the heart of the api. You can simply create an instance like this:
+
+```java
+ResourceEndpoint resourceEndpoint = new ResourceEndpoint(getServiceProviderConfig());
+```
+
+#### register your EndpointDefinition
+
+now you can register the new keystore endpoint on your "ResourceEndpoint".
+
+```java
+ResourceType keystoreResourceType = resourceEndpoint.registerEndpoint(new KeystoreEndpoint());
+```
+
+with registering you will be provided with a "ResourceType" instance that you can manipulate during runtime. All changes made are accepted immediately.
+
+**examples**:
+
+```java
+keystoreResourceType.setFeatures(ResourceTypeFeatures.builder().autoFiltering(true).autoSorting(true).build());
+Schema keystore = keystoreResourceType.getMainSchema();
+SchemaAttribute name = keystore.getSchemaAttribute("name");
+name.setPattern("[a-z\\-_ ]+");
+```
+
+in this example the auto-sorting and auto-filtering feature have been enabled and a regular expression has been forced on the attribute "name". All requests containing an attribute-value that does not match this pattern will cause a 400 (BAD_REQUEST) status with an appropriate error message. You can set these features also directly in the json files there is no need to to configure this on code-level. Please refer to the other pages in this wiki for explanations and examples.
+
+
+#### create a web endpoint on your application 
+
+you must provide a simple endpoint for your application that accepts wilcards on the end of the basepath. You can use each technology JAX-RS, servlet-api or whatever. Here an example with JAX-RS
+
+```java
+/**
+   * handles all SCIM requests
+   *
+   * @param request the server request object
+   * @return the jax-rs response
+   */
+  @POST
+  @GET
+  @PUT
+  @PATCH
+  @DELETE
+  @Path("/v2/{s:.*}")
+  @Produces(HttpHeader.SCIM_CONTENT_TYPE)
+  public Response get(@Context HttpServletRequest request)
+  {
+    RealmModel realmModel = keycloakSession.getContext().getRealm();
+    ResourceEndpoint resourceEndpoint = ScimConfiguration.getScimEndpoint(realmModel);
+
+    String query = request.getQueryString() == null ? "" : "?" + request.getQueryString();
+    ScimResponse scimResponse = resourceEndpoint.handleRequest(request.getRequestURL().toString() + query,
+                                                               HttpMethod.valueOf(request.getMethod()),
+                                                               getRequestBody(request),
+                                                               getHttpHeaders(request),
+                                                               new ScimAuthorization(keycloakSession));
+    try
+    {
+      keycloakSession.getTransactionManager().commit();
+    }
+    catch (Exception ex)
+    {
+      final boolean useDetailMessage = true;
+      return new ErrorResponse(new InternalServerException(ex.getMessage()), useDetailMessage).buildResponse();
+    }
+    return scimResponse.buildResponse();
+  }
+
+  /**
+   * reads the request body from the input stream of the request object
+   *
+   * @param request the request object
+   * @return the request body as string
+   */
+  private String getRequestBody(HttpServletRequest request)
+  {
+    try (InputStream inputStream = request.getInputStream())
+    {
+      return IOUtils.toString(inputStream, StandardCharsets.UTF_8);
+    }
+    catch (IOException e)
+    {
+      throw new IllegalStateException(e.getMessage(), e);
+    }
+  }
+
+  /**
+   * extracts the http headers from the request and puts them into a map
+   *
+   * @param request the request object
+   * @return a map with the http-headers
+   */
+  private Map<String, String> getHttpHeaders(HttpServletRequest request)
+  {
+    Map<String, String> httpHeaders = new HashMap<>();
+    Enumeration<String> enumeration = request.getHeaderNames();
+    while (enumeration != null && enumeration.hasMoreElements())
+    {
+      String headerName = enumeration.nextElement();
+      httpHeaders.put(headerName, request.getHeader(headerName));
+    }
+    return httpHeaders;
+  }
+```
+
+And we are finished. This was all for it. 
+
+If you are able to define a dynamic ResourceHandler for your data-repository you will be able to add new endpoints during runtime by using this dynamic ResourceHandler.
