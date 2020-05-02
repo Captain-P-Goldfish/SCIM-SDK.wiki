@@ -158,7 +158,7 @@ To define a "Resource Schema" we will define a schema that is usable by our prev
           "mutability": "writeOnly",
           "returned": "never",
           "uniqueness": "none",
-          "multiValued": true,
+          "multiValued": false,
           "required": false,
           "caseExact": true
         }
@@ -190,4 +190,12 @@ Now explaining the attributes:
    * the "returned" field is set to "never"
      * the mutability "writeOnly" must always go along with returned value "never"
    * Even if you put the keystorePassword accidentially into your response the scim-sdk will notice this and remove this attribute from the response.
-4. 
+4. the "keystoreType" attribute is an enum. The predefined values are identified by the field "canonicalValues"
+5. the "entries" attribute is a multivalued complex type with several sub-attributes
+   1. the "alias" attribute defines the name of an alias within the keystore
+   2. the "keyPassword" attribute is again a "writeOnly" string representation
+   3. the "certificateChain" attribute is a multivalued string attribute that contains the whole chain of the given alias from the keystore
+   4. the "privateKey" attribute is the secret key from the given alias in the keystore and is again a "writeOnly" attribute
+
+That's it you defined an endpoint and the schema representation that is handled by that endpoint.
+
