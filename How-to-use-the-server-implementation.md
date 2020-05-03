@@ -239,9 +239,11 @@ The "ServiceProvider" configuration can be changed during runtime and the change
 
 1. *_AuthenticationScheme_*: A required object that must be added to the "ServiceProvider" configuration. Eventhough it will have no effects on the application you must describe the authentication methods that may be used to access your scim application.
 2. *_FilterConfig_*: if support is set to false the handler implementation will get only "null" values on the method parameter "FilterNode" even if the client has set a filter. (Note that also the auto-filtering feature will not work even if you have set the support for auto-filtering to true. The "ServiceProvider" configuration takes precedence)
+   * *_maxResults_*: The server will never return more entries than set here. Even if you return more entries within your implementation the api will remove all entries beyond the maximum size
 3. *_SortConfig_*:  if support is set to false the handler implementation will get only "null" values on the method parameters "sortBy" and "sortOrder" even if the client send them along. (Note that also the auto-sorting feature will not work even if you have set the support for auto-sorting to true. The "ServiceProvider" configuration takes precedence)
 4. *_ChangePasswordConfig_*: The api does ignore this configuration. This is something you must handle on your own because there is no concrete or reliable way in which the api might give support for this feature
 5. *_BulkConfig_*: if set to false requests to the BulkEndpoint will cause a status of 501 (NotImplemented)
+   * *_maxOpertions_*: the server will not accept more operations in a single bulk response than this value
 6. *_PatchConfig_*: if set to false requests to the PatchEndpoint will cause a status of 501 (NotImplemented)
 7. *_ETagConfig_*: if set to _true_ you should provide a version to each resource within the "meta" attribute. If you do not set the version field the api will calculate an SHA-1 hash on all resources that do not contain a version and fill the version-attribute with the hash value.
 
