@@ -8,7 +8,7 @@ The implementation allows you to setup several endpoints that are seperated from
 
 ## How to start a server implementation
 
-The best way to start is following the example in this tutorial
+The best way to start is following the example in this tutorial. It provides a complete json schema and code example that may even be copied and tried
 
 https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/How-to-use-the-server-implementation
 
