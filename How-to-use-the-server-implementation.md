@@ -45,6 +45,7 @@ The meta attribute here is optional and may be omitted but the other fields shou
 2. the field "description" is just a human readable explanation of what the endpoint does
 3. the field "schema" references the "Resource Schema" definitions "id" field (will be explained next)
 4. the field "endpoint" defines the context path of the URL to access the endpoints of this resource type
+5. the field "meta" is optional. If you do not add it manually to the resource type it will be created when the endpoint is registered. This leads to different values in the created and lastModified fields after each restart.
 
 Thats all to step 1. You just defined an endpoint.
 
