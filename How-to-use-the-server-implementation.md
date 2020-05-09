@@ -8,7 +8,7 @@ to start with the server implementation you simply need to perform the following
 6. create an "EndpointDefinition" object that reads the previous defined schemas
 7. create the ResourceEndpoint instance
 8. register the "EndpointDefinition" on the ResourceEndpoint
-9. create an web-endpoint on your application that has a wildcard behind the scim-endpoint-basepath
+9. create a web-endpoint on your application that has a wildcard behind the scim-endpoint-basepath
 10. call the "ResourceEndpoint" if a client request is received
 
 _**This looks much more as it really is!**_
