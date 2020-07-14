@@ -136,3 +136,35 @@ Use the `de.captaingoldfish.scim.sdk.server.endpoints.authorize.Authorization` i
 the default implementation will always expect the user to be authenticated so you have to override the method and do your authentication implementation. If the json property "authenticated" in the resource type definition is set to false the _"authenticate"_ method will not be called for this resource type!
 
 The _"getRealm"_ method is optional and is simply a value that will be put into the HTTP response headers of a `ScimResponse` that you can manually add to the response. If the user did not authenticate correctly or missed to send authentication details a `WWW-Authenticate` header is added with the realm that was returned by the _"getRealm"_ method.
+
+### How authentication is being handled for Bulk requests
+
+If a bulk request with several operations is being executed the authenticate method is called for each of those operations. This is done because it is possible to deactivate authentication on specific resource types. So a bulk request might access several endpoints with actions that require authentication and some that do not require authentication. The resource type information of the operation that should be executed is gathered just before its execution so it was not easily possible to do a one time authentication for bulk requests. So in order to prevent having the authentication executed several times in a row for bulk requests you should implement something like this:
+
+```java
+  /**
+   * authenticates the user
+   */
+  @Override
+  public boolean authenticate(Map<String, String> httpHeaders, Map<String, String> queryParams)
+  {
+    if (authResult == null)
+    {
+
+      try
+      {
+        authResult = Authentication.authenticate(keycloakSession);
+        return true;
+      }
+      catch (NotAuthorizedException ex)
+      {
+        log.error("authentication failed", ex);
+        return false;
+      }
+    }
+    else
+    {
+      return true;
+    }
+  }
+```
