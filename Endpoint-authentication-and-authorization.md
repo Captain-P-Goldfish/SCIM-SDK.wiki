@@ -60,6 +60,8 @@ What exactly does this example tell us?
 
 _@available since 1.7.0_
 
+## Configure authentication
+
 additional support for authentication behaviour was added. In some cases you might want to handle access to specific resources only if the client or user is authenticated. To other resources though e.g. the service provider configuration, the schemas endpoint or the resource types endpoint the authentication should not be required and readable for everyone. So it is possible to add authentication requirement to a specific resource type. The authentication is set to *true* by default except for the three endpoints _"/ServiceProviderConfig", "/ResourceTypes" and "/Schemas"_. So to deactivate the authentication requirement you can disable it in the resource type configuration. Either by writing it into the json document or by code:
 
 #### Example
@@ -97,6 +99,9 @@ alternatively you can do something like this to do this in code:
 ```
 
 Thats the way how you can disable authentication on specific resource types. And now we get to how to do the authentication:
+
+## Authenticate the client/user
+
 Use the `de.captaingoldfish.scim.sdk.server.endpoints.authorize.Authorization` interface. It has been extended by two default methods (default methods to preserve backwards compatability):
 
 ```java
