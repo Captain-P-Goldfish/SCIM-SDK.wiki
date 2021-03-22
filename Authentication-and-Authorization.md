@@ -1,3 +1,59 @@
+# Enabling Authentication and Authorization
+
+The Authentication and Authorization will be activated as soon as you add an implementation of the `Authorization` implementation to the `resourceEndpoint.handleRequest(...)` method. Be careful to never add a `null`-value since this would deactivate the authentication again and the request will be executed unauthenticated.
+
+The following example utilizes the authentication and authorization feature:
+```java
+ScimResponse scimResponse = resourceEndpoint.handleRequest(request.getRequestURL().toString() + query,
+                                                           HttpMethod.valueOf(request.getMethod()),
+                                                           requestBody,
+                                                           httpHeaders, 
+                                                           new MyCustomAuthorizationImpl(httpHeaders));
+```
+
+And the following example does not perform any authentication. The endpoints can be executed without authorization:
+
+```java
+ScimResponse scimResponse = resourceEndpoint.handleRequest(request.getRequestURL().toString() + query,
+                                                           HttpMethod.valueOf(request.getMethod()),
+                                                           requestBody,
+                                                           httpHeaders);
+```
+
+The reason for this is the following method of class `ResourceEndpoint`:
+
+```java
+  private void authenticateClient(UriInfos uriInfos, Authorization authorization)
+  {
+    ResourceType resourceType = uriInfos.getResourceType();
+    if (!resourceType.getFeatures().getAuthorization().isAuthenticated())
+    {
+      // no authentication required for this endpoint
+      return;
+    }
+    if (authorization == null)
+    {
+      log.warn("Endpoint '{}' requires authentication but received no '{}' implementation. Authentication "
+               + "and Authorization will be bypassed.",
+               uriInfos.getResourceEndpoint(),
+               Authorization.class.getName());
+    }
+    else
+    {
+      boolean isAuthenticated = authorization.authenticate(uriInfos.getHttpHeaders(), uriInfos.getQueryParameters());
+      if (!isAuthenticated)
+      {
+        log.error("authentication has failed");
+        throw new UnauthenticatedException("not authenticated", getServiceProvider().getAuthenticationSchemes(),
+                                           authorization.getRealm());
+      }
+    }
+  }
+```
+
+This was an intentional decision and creates only bypassed authentication if a `null`-instance of the `Authorization`-interface was received. So make sure to always pass a valid implementation.
+
+
 _@available since 1.2.0_
 
 # Authorization
