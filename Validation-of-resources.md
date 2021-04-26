@@ -1,5 +1,7 @@
 @available since 1.10.0
 
+Sometimes the schema validation for resources is not enough and you need to do some extra validations on the resources for eg. mutually exclusive fields. Such a validation cannot be expressed in a schema definition and therefore it is now possible to add custom `RequestValidation` implementations adding error messages to it that will then be returned in a standardized way within the SCIM `ErrorResponse`. Please note that the extensions I added here to the SCIM `ErrorResponse` are not part of the SCIM specification but it also does not break the specification.
+
 You can add a `RequestValidator` implementation to your `ResourceHandler` implementation by overriding the method `getRequestValidator`
 
 ```java
@@ -37,3 +39,6 @@ An error that occurred during schema validation and is mappable onto a specific 
 Within your custom implementation you can extend the `ValidationContext`up to your hearts will but be careful to add only error messages directly to field names that are defined within the schemas definition of the resource otherwise an `InternalServerException` might be thrown during runtime.
 
 If you define an extension that uses attributes with names that collide with the main-schema of the defined resource-type you will have no direct way in determining to which schema the error message belongs. A better practice would be to make sure that you do not have any shared names within resources and extensions.
+
+## NOTE:
+Do not throw exceptions within your custom `RequestValidator` implementation. Simiply add new errors to the `ValidationContext`. This object is evaluated afterwards and will be parsed into an appropriate `ErrorResponse` if any errors have been found.
