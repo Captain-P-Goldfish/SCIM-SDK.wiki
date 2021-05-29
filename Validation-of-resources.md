@@ -40,7 +40,7 @@ Within your custom implementation you can extend the `ValidationContext`up to yo
 
 If you define an extension that uses attributes with names that collide with the main-schema of the defined resource-type you will have no direct way in determining to which schema the error message belongs. A better practice would be to make sure that you do not have any shared names within resources and extensions.
 
-### Modifying HTTP Response status and HTTP headers
+### Modifying HTTP response status and HTTP headers
 
 The `ValidationContext` allows you to set the http response status based on the type on error that you determined during validation e.g. 409 (CONFLICT) due to unique attribute collision.
 
