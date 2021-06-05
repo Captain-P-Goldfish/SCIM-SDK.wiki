@@ -611,7 +611,7 @@ in this example the auto-sorting and auto-filtering feature have been enabled an
 
 #### create a web endpoint on your application 
 
-you must provide a simple endpoint for your application that accepts wilcards on the end of the basepath. You can use each technology JAX-RS, servlet-api or whatever. Here an example with JAX-RS
+you must provide a simple endpoint for your application that accepts wildcards on the end of the basepath. You can use each technology JAX-RS, servlet-api or whatever. Here an example with JAX-RS
 
 ```java
 /**
