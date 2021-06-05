@@ -397,7 +397,7 @@ public class ScimKeystore extends ResourceNode
 There is a submodule "scim-sdk-schema-pojo-creator" that tries to auto-generate such "ResourceNode"s but you should always check the generated source code base on the following conditions:
 
 1. All "ResourceNode" objects that are directly handled by the api MUST extend "**ResourceNode**"
-2. You MUST fill the "schemas" attribute in the constructor - or on another way - with the URI that was defined in the JSON schema. This api tries its best to fix a missing "schemas" attribute on its own but if the attribute is missing it will most probably crash on other SCIM implementations
+2. You SHOULD fill the "schemas" attribute in the constructor - or on another way - with the URI that was defined in the JSON schema. This api tries its best to fix a missing "schemas" attribute on its own but if the attribute is missing it will most probably crash on other SCIM implementations
 3. We defined a multivalued complex type under the json attribute name "**entries**". This was implemented with an inner class named "**KeystoreEntries**" within the class "**ScimKeystore**". This class does extend the class "**ScimObjectNode**". The "**ScimObjectNode**" is also the base class of "**ResourceNode**" and provides several "**protected**" methods that make it easy for you to access the fields in your object. You should prefer the "**ScimObjectNode**" extension for subtypes in the json structures.
 4. Write unit tests for your getter and setter methods... will save you a lot of pain. I know what I am talking about :-)
 
