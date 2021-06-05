@@ -606,7 +606,7 @@ SchemaAttribute name = keystore.getSchemaAttribute("name");
 name.setPattern("[a-z\\-_ ]+");
 ```
 
-in this example the auto-sorting and auto-filtering feature have been enabled and a regular expression has been forced on the attribute "name". All requests containing an attribute-value that does not match this pattern will cause a 400 (BAD_REQUEST) status with an appropriate error message. You can set these features also directly in the json files there is no need to to configure this on code-level. Please refer to the other pages in this wiki for explanations and examples.
+in this example the auto-sorting and auto-filtering feature have been enabled and a regular expression has been forced on the attribute "name". All requests containing an attribute-value that does not match this pattern will cause a 400 (BAD_REQUEST) status with an appropriate error message. You can set these features also directly in the json files there is no need to configure this on code-level. Please refer to the other pages in this wiki for explanations and examples.
 
 
 #### create a web endpoint on your application 
