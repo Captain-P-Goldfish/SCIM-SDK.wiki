@@ -6,6 +6,21 @@ This project is highly generic and allows you to define your own custom endpoint
 
 The implementation allows you to setup several endpoints that are seperated from one another which allows you to provide several different configurations for different realms. So you might be able to create a realm for managing users, groups, roles etc. and a second realm that is used for handling other resources as OpenID Connect clients or other resources that might be important for your application.
 
+## Import
+
+```xml
+<dependency>
+    <groupId>de.captaingoldfish</groupId>
+    <artifactId>scim-sdk-server</artifactId>
+    <version>${project.version}</version>
+</dependency>
+<dependency>
+    <groupId>de.captaingoldfish</groupId>
+    <artifactId>scim-sdk-client</artifactId>
+    <version>${project.version}</version>
+</dependency>
+```
+
 ## How to start a server implementation
 
 The best way to start is following the example in this tutorial. It provides a complete json schema and code example that may even be copied and tried
