@@ -394,7 +394,7 @@ public class ScimKeystore extends ResourceNode
 }
 ```
 
-Unfortunately there is no way in auto generating these "ResourceNode"s but there are some important things to discuss here.
+There is a submodule "scim-sdk-schema-pojo-creator" that tries to auto-generate such "ResourceNode"s but but you should always check the generated source code base on the following conditions:
 
 1. All "ResourceNode" objects that are directly handled by the api MUST extend "**ResourceNode**"
 2. You MUST fill the "schemas" attribute in the constructor - or on another way - with the URI that was defined in the JSON schema. This api tries its best to fix a missing "schemas" attribute on its own but if the attribute is missing it will most probably crash on other SCIM implementations
