@@ -648,24 +648,25 @@ you must provide a simple endpoint for your application that accepts wildcards o
   @Produces(HttpHeader.SCIM_CONTENT_TYPE)
   public Response get(@Context HttpServletRequest request)
   {
-    RealmModel realmModel = keycloakSession.getContext().getRealm();
-    ResourceEndpoint resourceEndpoint = ScimConfiguration.getScimEndpoint(realmModel);
+    ScimServiceProviderService scimServiceProviderService = new ScimServiceProviderService(getKeycloakSession());
+    Optional<ScimServiceProviderEntity> serviceProviderEntity = scimServiceProviderService.getServiceProviderEntity();
+    if (serviceProviderEntity.isPresent() && !serviceProviderEntity.get().isEnabled())
+    {
+      throw new NotFoundException();
+    }
+    ResourceEndpoint resourceEndpoint = getResourceEndpoint();
+
+    ScimAuthorization scimAuthorization = new ScimAuthorization(getKeycloakSession(), authentication);
+    ScimKeycloakContext scimKeycloakContext = new ScimKeycloakContext(getKeycloakSession(), scimAuthorization);
 
     String query = request.getQueryString() == null ? "" : "?" + request.getQueryString();
     ScimResponse scimResponse = resourceEndpoint.handleRequest(request.getRequestURL().toString() + query,
                                                                HttpMethod.valueOf(request.getMethod()),
                                                                getRequestBody(request),
                                                                getHttpHeaders(request),
-                                                               new ScimAuthorization(keycloakSession));
-    try
-    {
-      keycloakSession.getTransactionManager().commit();
-    }
-    catch (Exception ex)
-    {
-      final boolean useDetailMessage = true;
-      return new ErrorResponse(new InternalServerException(ex.getMessage()), useDetailMessage).buildResponse();
-    }
+                                                               null,
+                                                               commitOrRollback(),
+                                                               scimKeycloakContext);
     return scimResponse.buildResponse();
   }
 
@@ -706,6 +707,6 @@ you must provide a simple endpoint for your application that accepts wildcards o
   }
 ```
 
-And we are finished.
+And we are finished. (You can find a real world scenario in the scim-for-keycloak project: https://github.com/Captain-P-Goldfish/scim-for-keycloak)
 
 If you are able to define a dynamic ResourceHandler for your data-repository you will be able to add new endpoints during runtime by using this dynamic ResourceHandler.
