@@ -528,6 +528,19 @@ public class KeystoreHandler extends ResourceHandler<ScimKeystore>
     }
     keystoreMap.remove(id);
   }
+
+  /**
+   * optionally add a request validator that can be used to validate the request for create and 
+   * update operations just before the handler-method is called. It allows you also to return
+   * error messages with attribute specific error messages telling the client exactly what was
+   * done wrong.
+   * @see https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/Validation-of-resources
+   */
+  @Override
+  public RequestValidator<User> getRequestValidator()
+  {
+    return new KeystoreRequestValidator();
+  }
 }
 ```
 
