@@ -216,6 +216,6 @@ this schema uses all possible validation attributes:
 **array type validations**
 
 1. **minItems**: can be used for all types with attribute `multivalued` set to true
-   * array must have not have less than "minItems" entries
+   * array must not have less than "minItems" entries
 2. **maxItems**: can be used for all types with attribute `multivalued` set to true
-   * array must have not have more than "maxItems" entries
+   * array must not have more than "maxItems" entries
