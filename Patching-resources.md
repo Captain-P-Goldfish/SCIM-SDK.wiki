@@ -23,7 +23,7 @@ In case that the client uses either the **_add_** or the **_replace_** operation
   * **_replace_**: replaces the whole array with the given email-representations
 
 
-But the more interesting part is if a **_path_**-attribute has been given. This has been seperated into two cases
+But the more interesting part is if a **_path_**-attribute has been given. This wasn separated into two cases
  1. simple **_path_** values e.g.: "userName" or "name.givenName" or "emails.value"
  2. filter **_path_** values e.g.: "name[givenName eq "Norris"].familyName or "emails[displayName sw "Kn"]"
 
@@ -200,13 +200,13 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### **add**, **replace**
 * "name" **not** present
-  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match the condition is actually met)
+  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match, the condition is actually met)
 * "name.givenName" **not** present
-  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match the condition is actually met)
+  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match, the condition is actually met)
 * "name.givenName" present and filter matches
   * the attribute "familyName" is added to the name-attribute
-* "name.givenName" present and filter does **not** match
-  * bad request is returned for "no target"
+* "name.givenname" present and filter does not match
+  * a bad request is returned for no target was found
 
 ---
  
@@ -223,7 +223,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 
 #### **add**, **replace**
 * "emails" **not** present
-  * nothing happens and a http 200 is returned. (All type values should have been changed to but there are no nodes to change is not directly an error)
+  * nothing happens and a http 200 is returned. (the value-attribute of all emails should be set to home that do match the filter expression. Since no emails are present nothing happens.)
 * "emails.value" present and filter matches
   * the type-value of all nodes that have a "value" attribute with "123456" will be changed to "home"
 * "emails.value" present and filter does not match
@@ -243,7 +243,7 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### add
 * "emails" **not** present
-  * nothing happens and a http 200 is returned. (All type values should have been changed but there are no nodes to change is not directly an error)
+  * nothing happens and a http 200 is returned. (All type values should have been changed but there are no nodes to change which is not directly an error)
 * "emails.value" present and filter matches
   * all matching nodes will have the attributes value and type added/replaced
 * "emails.value" present and filter does not match
