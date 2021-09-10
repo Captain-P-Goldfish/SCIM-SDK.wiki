@@ -475,3 +475,25 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 * "multivalued.stringarray" **not** present
   * a bad request is returned with scimType 'no_target'
   
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "multivalued[stringarray eq \"hello\" and stringarray eq \"world\"].stringarray",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**
+* "multivalued" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
+  * all nodes having a "stringArray"-attribute "['hello', ..., 'world']" will be removed
+* "multivalued.stringarray" present and filter does not match
+  * a bad request is returned with scimType 'no_target'
+* "multivalued.stringarray" **not** present
+  * a bad request is returned with scimType 'no_target'
+  
