@@ -23,7 +23,7 @@ In case that the client uses either the **_add_** or the **_replace_** operation
   * **_replace_**: replaces the whole array with the given email-representations
 
 
-But the more interesting part is if a **_path_**-attribute has been given. This wasn separated into two cases
+But the more interesting part is if a **_path_**-attribute is present. This was separated into two cases
  1. simple **_path_** values e.g.: "userName" or "name.givenName" or "emails.value"
  2. filter **_path_** values e.g.: "name[givenName eq "Norris"].familyName or "emails[displayName sw "Kn"]"
 
@@ -56,6 +56,23 @@ imagine the following request
 {
   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
   "Operations" : [ {
+    "path" : "userName",
+    "op" : "remove"
+  } ]
+}
+```
+#### **add**, **replace**:
+* "userName" present
+   * the attribute will be removed
+* "userName" **not** present
+   * a bad request is returned with scimType 'no_target'
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
     "path" : "name",
     "op" : "add",
     "value" : [ "{\"givenName\": \"Carlos\", \"familyName\": \"Norris\"}" ]
@@ -74,8 +91,26 @@ imagine the following request
 * "name" **not** present
   * the name attribute is added with the two values "givenName" and "familyName"
 
+---
+
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "name",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**:
+* "name" present
+  * the complex attribute "name" will be removed
+* "name" **not** present
+  * a bad request is returned with scimType 'no_target'
 
 ---
+
 
 ```json
 {
@@ -94,6 +129,25 @@ imagine the following request
    * the attribute is replaced
 * "name.givenName" **not** present
    * the attribute is added
+
+---
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "name.givenName",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**:
+* "name" **not** present
+   * a bad request is returned with scimType 'no_target'
+* "name.givenName" present
+   * the attribute is removed
+* "name.givenName" **not** present
+   * a bad request is returned with scimType 'no_target'
 
 ---
 
@@ -122,6 +176,25 @@ imagine the following request
 
 ---
 
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**
+* "emails" present
+  * the multivalued complex attribute will be removed
+* "emails" **not** present
+  * a bad request is returned with scimType 'no_target'
+
+---
+
+
 ```json
 {
   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
@@ -139,6 +212,28 @@ imagine the following request
   * the attribute is replaced within **each existing** email-node
 * "emails.type" **not** present
   * the attribute is added within **each existing** email-node
+
+
+---
+
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails.type",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**:
+* "emails" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "emails.type" present
+  * the attribute will be removed from all emails
+* "emails.type" **not** present on any email attribute
+  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the emails and it should not fail if only few emails do not possess this attribute
+
 
 ---
 
