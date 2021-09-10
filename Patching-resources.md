@@ -232,7 +232,7 @@ imagine the following request
 * "emails.type" present
   * the attribute will be removed from all emails
 * "emails.type" **not** present on any email attribute
-  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the emails and it should not fail if only few emails do not possess this attribute
+  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the emails and it should not fail if only a few emails do not possess this attribute
 
 
 ---
@@ -265,6 +265,28 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
   * a new "stringarray" attribute containing the two values "hello" and "world" is created for **each existing** "multivalued"-node
 
 ---
+
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "multivalued.stringarray",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**:
+* "multivalued" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "multivalued.stringarray" present
+  * the array attribute "multivalued.stringarray" is removed from all "multivalued"-nodes.
+* "multivalued.stringarray" **not** present
+  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the "multivalued"-attribute and it should not fail if only a few attributes do not possess this attribute
+
+---
+
+
 
 ### filter _path_ values
 this have been the easy patch operations. Now we are coming to the more complex operations with filter-expressions
