@@ -232,7 +232,7 @@ imagine the following request
 * "emails.type" present
   * the attribute will be removed from all emails
 * "emails.type" **not** present on any email attribute
-  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the emails and it should not fail if only a few emails do not possess this attribute
+  * nothing happens and a 200 is returned. None matching targets on multi-valued-complex nodes will not cause an error if no filter is set.
 
 
 ---
@@ -282,14 +282,14 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 * "multivalued.stringarray" present
   * the array attribute "multivalued.stringarray" is removed from all "multivalued"-nodes.
 * "multivalued.stringarray" **not** present
-  * nothing happens and a 200 is returned. This operation shall remove any subattribute from the "multivalued"-attribute and it should not fail if only a few attributes do not possess this attribute
+  * nothing happens and a 200 is returned. None matching targets on multi-valued-complex nodes will not cause an error if no filter is set.
 
 ---
 
 
 
 ### filter _path_ values
-this have been the easy patch operations. Now we are coming to the more complex operations with filter-expressions
+this were the easy patch operations. Now I will describe the more complex patch-operations with filter-expressions
 
 ```json
 {
@@ -317,13 +317,36 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### **add**, **replace**
 * "name" **not** present
-  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match, the condition is actually met)
+  * a bad request is returned with scimType 'no_target'
 * "name.givenName" **not** present
-  * nothing happens and a http 200 is returned. (the node should only be changed if the givenName has a specific value. Since the filter does not match, the condition is actually met)
+  * a bad request is returned with scimType 'no_target'
 * "name.givenName" present and filter matches
   * the attribute "familyName" is added to the name-attribute
 * "name.givenname" present and filter does not match
-  * a bad request is returned for no target was found
+  * a bad request is returned with scimType 'no_target'
+
+
+---
+ 
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "name[givenName eq \"work\"].familyName",
+    "op" : "remove"
+  } ]
+}
+```
+#### **remove**
+* "name" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "name.givenName" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "name.givenName" present and filter matches
+  * the attribute "familyName" is added to the name-attribute
+* "name.givenname" present and filter does not match
+  * a bad request is returned with scimType 'no_target'
+
 
 ---
  
@@ -340,11 +363,33 @@ this have been the easy patch operations. Now we are coming to the more complex 
 
 #### **add**, **replace**
 * "emails" **not** present
-  * nothing happens and a http 200 is returned. (the value-attribute of all emails should be set to home that do match the filter expression. Since no emails are present nothing happens.)
+  * a bad request is returned with scimType 'no_target'
 * "emails.value" present and filter matches
   * the type-value of all nodes that have a "value" attribute with "123456" will be changed to "home"
 * "emails.value" present and filter does not match
-  * a bad request is returned for no target was found
+  * a bad request is returned with scimType 'no_target'
+
+
+---
+ 
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails[value eq \"123456\"].type",
+    "op" : "remove"
+  } ]
+}
+```
+
+#### **remove**
+* "emails" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "emails.value" present and filter matches
+  * the type-value of all nodes that have a "value" attribute with "123456" will be removed
+* "emails.value" present and filter does not match
+  * a bad request is returned with scimType 'no_target'
+
 
 ---
  
@@ -360,14 +405,44 @@ this have been the easy patch operations. Now we are coming to the more complex 
 ```
 #### add
 * "emails" **not** present
-  * nothing happens and a http 200 is returned. (All type values should have been changed but there are no nodes to change which is not directly an error)
+  * a bad request is returned with scimType 'no_target'
 * "emails.value" present and filter matches
-  * all matching nodes will have the attributes value and type added/replaced
+  * If at least one match is found for the filter the new email will be added to the emails-array
 * "emails.value" present and filter does not match
-  * a bad request is returned for no target found
+  * a bad request is returned with scimType 'no_target'
+
+#### replace
+* "emails" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "emails.value" present and filter matches
+  * all matching nodes will be removed and the new node will be added
+* "emails.value" present and filter does not match
+  * a bad request is returned with scimType 'no_target'
 
 
 ---
+
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "emails[value eq \"max.mustermann@muster.de\"]",
+    "op" : "remove"
+  } ]
+}
+```
+#### remove
+* "emails" **not** present
+  * a bad request is returned with scimType 'no_target'
+* "emails.value" present and filter matches
+  * all matching emails will be removed
+* "emails.value" present and filter does not match
+  * a bad request is returned with scimType 'no_target'
+
+
+---
+
 
 In the standard resources defined in RFC7643 "User" and "Group" you will not find any declarations of simple-arrays. But imagine the following patch operation
 ```json
@@ -376,27 +451,27 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
   "Operations" : [ {
     "path" : "multivalued[stringarray eq \"hello\" and stringarray eq \"world\"].stringarray",
     "op" : "add",
-    "value" : [ "dooms", "day" ]
+    "value" : [ "hello", "goldfish" ]
   } ]
 }
 ```
 #### **add**
 * "multivalued" **not** present
-  * nothing happens and a http 200 is returned. (All values should have been changed but there are no nodes to change is not directly an error)
+  * a bad request is returned with scimType 'no_target'
 * "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
-  * the values "dooms" and "day" will be added to the stringarray attribute
+  * the values "hello" and "goldfish" will be added to the stringarray attribute
 * "multivalued.stringarray" present and filter does not match
-  * bad request is returned for no target found
+  * a bad request is returned with scimType 'no_target'
 * "multivalued.stringarray" **not** present
-  * bad request is returned for no target found
+  * a bad request is returned with scimType 'no_target'
 
 #### **replace**
 * "multivalued" **not** present
-  * nothing happens and a http 200 is returned. (All values should have been changed but there are no nodes to change is not directly an error)
+  * a bad request is returned with scimType 'no_target'
 * "multivalued.stringarray" present and filter matches [stringarray must contain a value "hello" and a value "world"]
-  * the stringarray replace all its values for the two values "dooms" and "day"
+  * the matchin "stringarray"-attributes replace all their values for the two values "hello" and "goldfish"
 * "multivalued.stringarray" present and filter does not match
-  * bad request is returned for no target found
+  * a bad request is returned with scimType 'no_target'
 * "multivalued.stringarray" **not** present
-  * bad request is returned for no target found
+  * a bad request is returned with scimType 'no_target'
   
