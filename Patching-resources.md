@@ -1,5 +1,5 @@
 ## `Behaviour changed since 1.12.0`
-Due to the issues [#200](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/200) and [#201](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/201) several bugs and unwanted behaviour was discovered within patch operation. The primary change is that a bad request will be returned if a "path" within a patch operation has no matching targets. There are still some exceptions though as the following especially for remove operations:
+Due to the issues [#200](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/200) and [#201](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/201) several bugs and unwanted behaviour was discovered within patch operations. The primary change is that a bad request will be returned if a "path" within a patch operation has no matching targets. There are still some exceptions though as the following especially for remove operations:
 ```
 operation: remove 
 
