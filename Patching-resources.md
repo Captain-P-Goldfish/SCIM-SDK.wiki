@@ -1,4 +1,4 @@
-`Behaviour changed since 1.12.0`
+# `Behaviour changed since 1.12.0`
 
 ## How Patch is handled:
 
