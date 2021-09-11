@@ -6,9 +6,9 @@ operation: remove
 path: emails.type                 // does not cause an error if no target is present (for multivalued-complex-types only would cause a bad request for non-multivalued-complex e.g. name.givenName)
 path: emails[type eq "work"].type // does cause a bad request if no target is present
 ```
-The difference here is that the first example should remove all type-attributes from all emails. If at least one email does not have the type attribute it seems wrong to throw an exception. The second case on should be clear though. If no email is matching the filter a bad request should be expected.
+The difference here is that the first example should remove all type-attributes from all emails. If at least one email does not have the type attribute it seems wrong to throw an exception. The second case should be clear though. If no email is matching the filter a bad request should be expected.
 
-The changes made are done on operations using the `patchOp: remove` and and to all operations using a filter within the path-attribute. The rest is unchanged.
+The changes made are done on operations using the `patchOp: remove` and to all operations using a filter within the path-attribute. The rest is unchanged.
 
 ## How Patch is handled:
 
