@@ -1,3 +1,5 @@
+`Behaviour changed since 1.12.0`
+
 ## How Patch is handled:
 
 Patch was implemented as defined in RFC7644 section 3.5.2 but some parts of patch were not described or just vague which is why this page shall demonstrate how patch within this implementation is handled.
