@@ -1,4 +1,14 @@
-# `Behaviour changed since 1.12.0`
+## `Behaviour changed since 1.12.0`
+Due to the issues [#200](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/200) and [#201](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/201) several bugs and unwanted behaviour was discovered within patch operation. The primary change is that a bad request will be returned if a "path" within a patch operation has no matching targets. There are still some exceptions though as the following especially for remove operations:
+```
+operation: remove 
+
+path: emails.type                 // does not cause an error if no target is present
+path: emails[type eq "work"].type // does cause a bad request if no target is present
+```
+The difference here is that the first example should remove all type-attributes from all emails. If at least one email does not have the type attribute it seems wrong to throw an exception. The second case on should be clear though. If no email is matching the filter a bad request should be expected.
+
+The changes made are done on operations using the `patchOp: remove` and and to all operations using a filter within the path-attribute. The rest is unchanged.
 
 ## How Patch is handled:
 
