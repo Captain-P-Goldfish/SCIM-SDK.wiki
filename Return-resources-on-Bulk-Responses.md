@@ -1,5 +1,3 @@
-# Return resources on Bulk Responses
-
 This is an additional feature not defined by the SCIM specification.
 
 The Bulk endpoint would normally only return the status codes and error messages of the different bulk requests togehter with its ids. But the SCIM-SDK server implementation supports a feature that allows to return created or updated resources within the bulk response.
