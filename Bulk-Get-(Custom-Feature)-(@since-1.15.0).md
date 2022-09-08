@@ -1,3 +1,9 @@
+This feature must be explicitly activated within the SCIM-SDK server
+
+```java
+serviceProvider.getBulkConfig().setSupportBulkGet(true);
+```
+
 The SCIM SDK server supports a feature that is usable by the SCIM-SDK-Client implementation. 
 This feature will allow to retrieve a parent resource with its children to a specified depth level. Imagine the following dependency chain:
 
