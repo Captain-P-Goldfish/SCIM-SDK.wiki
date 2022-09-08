@@ -95,6 +95,6 @@ The flat resource references are resolvable by the Bulk-Get custom feature. See:
 
 ## Using BulkId references on simple resource references
 
-It is possible to use bulkId:references within bulk requests. See: https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/BulkId-reference-resolving
+It is possible to use bulkId references within bulk requests. See: https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/BulkId-reference-resolving
 
 
