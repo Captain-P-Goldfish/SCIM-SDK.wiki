@@ -111,7 +111,7 @@ You can disable this feature for specific resource-types. If you have enabled th
   {
     SamlConfigHandler samlConfigHandler = new SamlConfigHandler();
     ResourceType resourceType = resourceEndpoint.registerEndpoint(new SamlConfigEndpoint(samlConfigHandler));
-    resourceType.getFeatures().setBlockReturnResourcesOnBulk(false);
+    resourceType.getFeatures().setReturnResourcesOnBulk(false);
     return resourceType;
   }
 ```
