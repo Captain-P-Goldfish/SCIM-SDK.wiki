@@ -186,6 +186,6 @@ The first resources within the first `children`-property is assumed to be `resou
 "children": [{...}, {...}, ...]
 ```
 
-The `nodePath` property will you give the location of the parent-resource to where the resource belongs. In this case it will tell you that the contained resource is a `members`-element of the parent-group.
+The `nodePath` property will give you the location of the parent-resource to where the resource belongs. In this case it will tell you that the contained resource is a `members`-element of the parent-group.
 
 This feature is also usable with simple resource-reference-fields that are also a custom feature of this API. See: https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/Simple-Resource-References-(Custom-Feature)-(@since-1.15.0)
