@@ -175,7 +175,7 @@ The `resource`-property contains the resource that was retrieved that might cont
 
 The `children`-property contains all retrieved child-resources. In case of a Group all retrievable `members` from the parent group.
 
-The first resources within the first `children`-property is assumed to be `resourceLevel=1` and it consists one additional property in comparison to `resourceLevel=0`
+The first resources within the first `children`-property is assumed to be `resourceLevel=1` and it contains one additional property in comparison to `resourceLevel=0`
 
 ```json
 "nodePath": "members",           // the additional property is present from resourceLevel=1 and onwards
