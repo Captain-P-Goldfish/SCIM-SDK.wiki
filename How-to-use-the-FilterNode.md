@@ -189,4 +189,28 @@ private String resolveComparator(String jpqlAttribute, AttributeExpressionLeaf a
       return jpqlAttribute + " is not null";
   }
 }
+
+/**
+ * if a SCIM attribute is defined as not case exact the database attributes will be converted into lower case
+ * to enable a case-insensitive search
+ *
+ * @param type lower case makes only sense for string-type values
+ * @param isCaseExact if the attribute should be compared case-insensitive or not
+ * @param jpqlParameterName the name of the jpql-parameter e.g. "u.userName"
+ * @return the unchanged parameter if a case-sensitive check is required and the parameter surrounded by
+ *         "lower(...)" if the check should be case-insensitive
+ */
+private String toCaseCheckedValue(Type type, boolean isCaseExact, String jpqlParameterName)
+{
+  final boolean isNotStringType = !Type.STRING.equals(type) && !Type.REFERENCE.equals(type);
+
+  if (isCaseExact || isNotStringType)
+  {
+    return jpqlParameterName;
+  }
+  else
+  {
+    return String.format("lower(%s)", jpqlParameterName);
+  }
+}
 ```
