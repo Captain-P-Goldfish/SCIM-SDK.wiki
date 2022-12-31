@@ -119,7 +119,74 @@ protected String getFilterExpression(FilterNode filterNode)
     boolean isCaseExact = attributeExpressionLeaf.getSchemaAttribute().isCaseExact();
     final String fullResourceName = attributeExpressionLeaf.getSchemaAttribute().getFullResourceName();
     
-    return resolveAttributeExpressionLeaf(attributeExpressionLeaf, isCaseExact, fullResourceName);
+    String expression = ...;
+    ...
+    final String comparisonExpression = resolveComparator(jpqlAttribute, attributeExpressionLeaf);
+    ...
+    return expression;
+  }
+}
+
+...
+
+/**
+ * translates the current attribute comparison into its JPQL representation and adds parameters instead of
+ * direct values into the JPQL query. The parameters will be added into the {@link #parameterResolverList}
+ * which will then later be added as Query-parameter with JPA in order to prevent SQL-injections.
+ *
+ * @param jpqlAttribute
+ * @param attributeExpressionLeaf the SCIM attribute-filter-expression that should resolve to something like
+ *
+ *          <pre>
+ *            u.userName = :aac0c224621adc44a29f6ddd619b5b12a6
+ *          </pre>
+ *          <p>
+ *          where the string "ac0c224621adc44a29f6ddd619b5b12a6" represents the parameter name
+ * @return the JPQL attribute comparison string
+ */
+private String resolveComparator(String jpqlAttribute, AttributeExpressionLeaf attributeExpressionLeaf)
+{
+  SchemaAttribute schemaAttribute = attributeExpressionLeaf.getSchemaAttribute();
+  final Comparator comparator = attributeExpressionLeaf.getComparator();
+
+  final String parameterName = "a" + UUID.randomUUID().toString().replaceAll("-", "");
+
+  boolean isCaseExact = schemaAttribute.isCaseExact();
+  final String jpqlParameter = toCaseCheckedValue(attributeExpressionLeaf.getType(),
+                                                  isCaseExact,
+                                                  ":" + parameterName);
+
+  switch (comparator)
+  {
+    case EQ: // equals
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " = " + jpqlParameter;
+    case NE: // not equals
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return String.format("%1$s != %2$s or %1$s is null", jpqlAttribute, jpqlParameter);
+    case CO: // contains
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " like concat('%', " + jpqlParameter + ", '%')";
+    case SW: // start with
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " like concat(" + jpqlParameter + ", '%')";
+    case EW: // ends with
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " like concat('%', " + jpqlParameter + ")";
+    case GE: // greater equals
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " >= " + jpqlParameter;
+    case LE: // lower equals
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " <= " + jpqlParameter;
+    case GT: // greater than
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " > " + jpqlParameter;
+    case LT: // lower than
+      setParameterValue(attributeExpressionLeaf, parameterName);
+      return jpqlAttribute + " < " + jpqlParameter;
+    default: // is "PR" = present
+      return jpqlAttribute + " is not null";
   }
 }
 ```
