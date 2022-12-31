@@ -181,7 +181,9 @@ else
 }
 ```
 
-#### Send a bulk request
+## Bulk Requests
+
+### Send a bulk request
 
 The bulk response handling differs from the other requests. This is not directly the fault of the specification its more that in some cases the specification was not clear enough on how the response should be returned which is why I needed to handle several different cases
 
@@ -223,3 +225,110 @@ else
   // do something with it
 }
 ```
+
+## Automatic Bulk Request Splitting 
+
+The SCIM-provider  has a maximum number of operations that are allowed in a single bulk-request. Splitting such bulk requests into several single requests if the number of your operations exceeds this limit may become a real pain. For this reason it is possible to allow automatic splitting of these requests by even preserving the order of the requests.
+
+In order to activate this feature you need to enable it within the `ScimClientConfig` 
+
+```java
+ScimClientConfig scimClientConfig = ScimClientConfig.builder().enableAutomaticBulkRequestSplitting(true).build();
+ScimRequestBuilder scimRequestBuilder = new ScimRequestBuilder(baseUrl, scimClientConfig);
+```
+
+In order for the client implementation to split the bulk-requests correctly the maximum number of operations from the server is required. There are two different strategies to obtain this information from the server:
+
+**Setting the Service Provider Config manually**
+
+```java
+ScimRequestBuilder scimRequestBuilder = new ScimRequestBuilder(...);
+ServiceProvider serviceProvider = obtainServiceProviderConfig();
+scimRequestBuilder.setServiceProvider(serviceProvider);
+```
+
+**Service Provider Config is retrieved by the `BulkBuilder`-implementation**
+
+If you do not set the Service Provider Config manually the `BulkBuilder` implementation will try to resolve it implicitly by sending a request to the `/ServiceProviderConfig` endpoint to obtain the configuration.
+
+
+If the bulk-request-operations are having relations with `bulkId`s to each other the client will try its best to split the operations into different requests while maintaining the bulkId-relations. If necessary the relations will be resolved directly by the client-implementation.
+
+### Interacting with splitted bulk requests
+
+The splitted operations are put into different requests and the client will send one request after another and will write some debug-messages into the log so you will be able to observe what is happening.
+
+Normally the client will send all requests to the server merge all responses into a single response together and will then return them. If you want to act on each single response though you can give a response-resolver implementation into the `sendRequest`-method:
+
+here is an example of a client implementation that I use to add test-data into the keycloak server:
+```java
+ServerResponse<BulkResponse> serverResponse = bulkBuilder.sendRequest(response -> {
+  if (response.isSuccess())
+  {
+    log.info("bulk request succeeded with response: {}", response.getResponseBody());
+    BulkResponse bulkResponse = response.getResource();
+    for ( BulkResponseOperation bulkResponseOperation : bulkResponse.getBulkResponseOperations() )
+    {
+      BulkRequestOperation requestOperation = bulkBuilder.getOperationByBulkId(bulkResponseOperation.getBulkId()
+                                                                                                    .get());
+      User user = JsonHelper.readJsonDocument(requestOperation.getData().get(), User.class);
+      if (HttpStatus.CREATED == bulkResponseOperation.getStatus())
+      {
+        log.debug("User with name {} was successfully created", user.getUserName().orElse(null));
+      }
+      else
+      {
+        if (requestOperation == null)
+        {
+          log.warn("found failed operation: {}", bulkResponseOperation.toPrettyString());
+        }
+        else
+        {
+          log.warn("User with name {} could not be created. Status is: {}",
+                   user.getUserName().orElse(null),
+                   bulkResponseOperation.getStatus());
+        }
+      }
+    }
+  }
+  else
+  {
+    log.error("creating of users failed: " + response.getErrorResponse().getDetail().orElse(null));
+  }
+});
+```
+
+### Sending splitted bulk-requests in parallel-streams
+
+If you have a lot of operations to be executed that are e.g. splitted by the client implementation into over 200 requests with each 50 operations you can send these requests in parallel streams.
+
+```java
+ScimClientConfig scimClientConfig = ScimClientConfig.builder().enableAutomaticBulkRequestSplitting(true).build();
+ScimRequestBuilder scimRequestBuilder = new ScimRequestBuilder(baseUrl, scimClientConfig);
+final boolean runSplittedRequestsParallel = true;
+BulkBuilder bulkBuilder = createBulkBuilderWithOperations();
+bulkBuilder.sendRequest(runSplittedRequestsParallel);
+```
+
+The client will by default use the `ForkJoinPool.commonPool()`. If you want to override this behaviour you need to manipulate the loaded `ServiceProvider` within the `scimRequestBuilder`:
+
+```java
+ServiceProvider serviceProvider = loadServiceProviderConfig();
+serviceProvider.setThreadPool(new ForkJoinPool(10));
+scimRequestBuilder.setServiceProvider(serviceProvider);
+```
+
+or 
+
+```java
+serviceProvider = scimRequestBuilder.loadServiceProviderConfiguration();
+serviceProvider.setThreadPool(new ForkJoinPool(10));
+```
+
+***
+**WARNING:**
+
+Do not use parallel streams if you use `bulkId` references in your operations. This will most probably break the order and lead to unexpected errors in the client.
+***
+
+
