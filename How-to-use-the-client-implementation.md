@@ -226,7 +226,7 @@ else
 }
 ```
 
-## Automatic Bulk Request Splitting 
+### Automatic Bulk Request Splitting 
 
 The SCIM-provider  has a maximum number of operations that are allowed in a single bulk-request. Splitting such bulk requests into several single requests if the number of your operations exceeds this limit may become a real pain. For this reason it is possible to allow automatic splitting of these requests by even preserving the order of the requests.
 
@@ -254,7 +254,7 @@ If you do not set the Service Provider Config manually the `BulkBuilder` impleme
 
 If the bulk-request-operations are having relations with `bulkId`s to each other the client will try its best to split the operations into different requests while maintaining the bulkId-relations. If necessary the relations will be resolved directly by the client-implementation.
 
-### Interacting with splitted bulk requests
+#### Interacting with splitted bulk requests
 
 The splitted operations are put into different requests and the client will send one request after another and will write some debug-messages into the log so you will be able to observe what is happening.
 
@@ -298,7 +298,7 @@ ServerResponse<BulkResponse> serverResponse = bulkBuilder.sendRequest(response -
 });
 ```
 
-### Sending splitted bulk-requests in parallel-streams
+#### Sending splitted bulk-requests in parallel-streams
 
 If you have a lot of operations to be executed that are e.g. splitted by the client implementation into over 200 requests with each 50 operations you can send these requests in parallel streams.
 
