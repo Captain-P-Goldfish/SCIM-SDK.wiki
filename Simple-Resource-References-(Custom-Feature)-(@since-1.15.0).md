@@ -85,7 +85,7 @@ With version 1.15.0 it is possible to define a resource reference flat in a sing
 }
 ```
 
-This attribute definition of `type` `reference` and it contains as one and only `referenceType` the value `resource`. In order to bind it to a specific resourceType so that the SCIM-SDK will acknowledge this attribute as resource reference it must contain the custom-attribute `resourceType` which is set to `User` in this example. The value of the `resourceType` attribute must point to an existing resource type. So it is not possible to register a new resource type with a resource reference that was not yet registered. Take this into account when registering your resource types.
+This attributes definition is of type `reference` and it contains only the value `resource` in the attribute `referenceTypes`. To bind the attribute to a specific resourceType you can use the custom-attribute `resourceType` which is set to `User` in this example. The value of the `resourceType` attribute must point to an existing resource type. So it is not possible to register a new resource type with a resource reference that was not yet registered. Take this into account when registering your resource types.
 
 Simple resource references are supported on all types of attributes: `simple`, `simple multivalued`, `complex` and `multivalued complex`.
 
