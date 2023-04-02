@@ -58,6 +58,12 @@ _@available since 1.2.0_
 
 # Authorization
 
+---
+
+This feature was extended by a new attribute at version @1.17.0
+
+---
+
 This page will explain how authorization is hanlded on endpoints for specific resource types.
 
 First of all you can set authorization roles directly within the resource type definition. This is useful if you know the required roles for accessing the endpoints in advance. Alternatively you may set the necessary roles within the `ResourceType` instances.
@@ -81,6 +87,7 @@ First of all you can set authorization roles directly within the resource type d
   ],
   "urn:gold:params:scim:schemas:extension:url:2.0:ResourceTypeFeatures": {
     "authorization": {
+      "useOrOnRoles": true, // @since 1.17.0
       "roles": [
         "admin"
       ],
@@ -108,6 +115,7 @@ What exactly does this example tell us?
 * `rolesGet`: required roles for the get and list endpoint. This attribute overrides the attribute `roles` for the get and list endpoint. The roles set in the `roles` attribute are completely ignored.
 * `rolesUpdate`: required roles for the update and patch endpoint. This attribute overrides the attribute `roles` for the update and patch endpoint. The roles set in the `roles` attribute are completely ignored.
 * `rolesDelete`: required roles for the delete endpoint. This attribute overrides the attribute `roles` for the delete endpoint. The roles set in the `roles` attribute are completely ignored.
+* `useOrOnRoles`: a boolean attribute that determines if the roles should be evaluated with `or` or with `and`. By default the roles will be evaluated with `and` meaning the user that is trying to access the endpoint requires all mentioned roles.
 
 
 ***
