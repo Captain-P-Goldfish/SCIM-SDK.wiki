@@ -97,6 +97,9 @@ First of all you can set authorization roles directly within the resource type d
       "rolesGet": [
         "get"
       ],
+      "rolesList": [
+        "list"
+      ],
       "rolesUpdate": [
         "update"
       ],
@@ -112,7 +115,8 @@ What exactly does this example tell us?
 
 * `roles`: required roles for all endpoints on the resource type.
 * `rolesCreate`: required roles for the create endpoint. This attribute overrides the attribute `roles` for the create endpoint. The roles set in the `roles` attribute are completely ignored.
-* `rolesGet`: required roles for the get and list endpoint. This attribute overrides the attribute `roles` for the get and list endpoint. The roles set in the `roles` attribute are completely ignored.
+* `rolesGet`: required roles for the get endpoint. This attribute overrides the attribute `roles` for the get endpoint. The roles set in the `roles` attribute are completely ignored.
+* `rolesList`: required roles for the list endpoint. This attribute overrides the attribute `roles` for the list endpoint. The roles set in the `roles` attribute are completely ignored.
 * `rolesUpdate`: required roles for the update and patch endpoint. This attribute overrides the attribute `roles` for the update and patch endpoint. The roles set in the `roles` attribute are completely ignored.
 * `rolesDelete`: required roles for the delete endpoint. This attribute overrides the attribute `roles` for the delete endpoint. The roles set in the `roles` attribute are completely ignored.
 * `useOrOnRoles`: a boolean attribute that determines if the roles should be evaluated with `or` or with `and`. By default the roles will be evaluated with `and` meaning the user that is trying to access the endpoint requires all mentioned roles.
