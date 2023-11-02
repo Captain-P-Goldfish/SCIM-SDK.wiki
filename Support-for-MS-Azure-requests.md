@@ -309,5 +309,6 @@ or
 These requests would be both valid. You can activate a workaround by configuration that is trying to repair the MsAzure patch-requests:
 
 ```java
-PatchConfig.builder().setMsAzureValueSubAttributeWorkaroundActive(true).build();
+PatchConfig.builder().setMsAzureComplexSimpleValueWorkaroundActive(true).build();
 ```
+see also: https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/541
