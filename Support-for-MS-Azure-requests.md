@@ -158,3 +158,15 @@ The support for direct `resource-value` insertion as MS Azure represents it is l
 * `"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber": "1111"`
 * `"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager": {"value": "1111"}`
 * `"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value": "1111"`
+
+## Support for MsAzure outer-bracket filter notation
+
+MsAzure uses the following filter-notation that is not defined by SCIM: `emails[primary eq true].value eq "my@email.de"`
+SCIM would require this kind of expression to be expressed like one of these representations:
+```
+emails[primary eq true and value eq "my@email.de"]
+of
+emails.primary eq true and emails.value eq "my@email.de"
+```
+The MsAzure expression is automatically resolved to a logical and-operation to match the correct results.
+It is not needed to activate this workaround explicitly it is supported without doing any configurations.
