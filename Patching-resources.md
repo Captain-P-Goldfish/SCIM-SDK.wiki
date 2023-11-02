@@ -509,3 +509,11 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 * "multivalued.stringarray" **not** present
   * a bad request is returned with scimType 'no_target'
   
+
+## Ignore unknown attributes (@since 1.19.0)
+
+Patch requests are defined to fail if a target-attribute in the patch-request does not exist. The request should fail with a status of 400 and a scimType of `invalidPath`. This behaviour can be toggled with a configuration option that tells the patch-handler to simply ignore unknown attributes.
+
+```java
+PatchConfig.builder().setIgnoreUnknownAttribute(true).build();
+```
