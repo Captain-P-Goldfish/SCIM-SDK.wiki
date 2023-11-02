@@ -161,7 +161,10 @@ The support for direct `resource-value` insertion as MS Azure represents it is l
 
 ## Support for MsAzure outer-bracket filter notation
 
-MsAzure uses the following filter-notation that is not defined by SCIM: `emails[primary eq true].value eq "my@email.de"`
+MsAzure uses the following filter-notation that is not defined by SCIM: 
+```
+emails[primary eq true].value eq "my@email.de"
+```
 SCIM would require this kind of expression to be expressed like one of these representations:
 ```
 emails[primary eq true and value eq "my@email.de"]
