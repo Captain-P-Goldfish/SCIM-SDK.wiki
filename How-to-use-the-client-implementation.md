@@ -181,6 +181,58 @@ else
 }
 ```
 
+
+#### Get the complete SCIM ServiceProvider configuration
+
+real world example:
+
+```java
+/**
+   * loads the meta-data from the given remote SCIM provider and adds the result to the
+   * {@link ScimRemoteProvider}-configuration
+   */
+  public MetaConfiguration loadConfigurationFromRemoteProvider(ScimRemoteProviderEntity scimRemoteProvider)
+  {
+    try (ScimRequestBuilder scimRequestBuilder = ScimRequestBuilderCreator.createScimRequestBuilder(scimRemoteProvider))
+    {
+      MetaConfigRequestDetails requestDetails = MetaConfigRequestDetails.builder()
+                                                                        .excludeMetaSchemas(true)
+                                                                        .excludeMetaResourceTypes(true)
+                                                                        .build();
+      ServerResponse<MetaConfiguration> response;
+      try
+      {
+        response = scimRequestBuilder.loadMetaConfiguration(requestDetails).sendRequest();
+      }
+      catch (Exception ex)
+      {
+        String cause = Optional.ofNullable(ExceptionUtils.getRootCause(ex))
+                               .map(Throwable::getMessage)
+                               .orElse(ex.getMessage());
+        String errorMessage = String.format("Failed to load meta-configuration from remote SCIM provider: %s"
+                                            + "\n\terrorMessage: %s",
+                                            scimRemoteProvider.getBaseUrl(),
+                                            cause);
+        throw new PreconditionFailedException(errorMessage, ex);
+      }
+
+      if (response.isSuccess())
+      {
+        return response.getResource();
+      }
+      else
+      {
+        String errorMessage = String.format("Failed to load meta-configuration from remote SCIM provider: %s"
+                                            + "\n\tresponseStatus: %s\n\tresponse-body: \"%s\"",
+                                            scimRemoteProvider.getBaseUrl(),
+                                            response.getHttpStatus(),
+                                            response.getResponseBody());
+        throw new PreconditionFailedException(errorMessage);
+      }
+    }
+  }
+```
+
 ## Bulk Requests
 
 ### Send a bulk request
