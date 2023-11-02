@@ -252,3 +252,62 @@ PatchConfig.builder().setMsAzureFilterWorkaroundActive(true).build();
 ```
 
 see also: https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/416
+
+## Support for MsAzure patch complex-attribute-value reference
+
+MsAzure sends patch requests of the following style:
+
+```json
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+    ],
+    "Operations": [
+        {
+            "op": "Add",
+            "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager",
+            "value": "271"
+        }
+    ]
+}
+```
+
+This request will fail with an error because the simple value `271` has no active target defined in the request. The correct request should look like this:
+
+```json 
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+    ],
+    "Operations": [
+        {
+            "op": "Add",
+            "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager.value",
+            "value": "271"
+        }
+    ]
+}
+```
+or
+```json
+{
+    "schemas": [
+        "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+    ],
+    "Operations": [
+        {
+            "op": "Add",
+            "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:manager",
+            "value": {
+                "value": "271"
+            }
+        }
+    ]
+}
+```
+
+These requests would be both valid. You can activate a workaround by configuration that is trying to repair the MsAzure patch-requests:
+
+```java
+PatchConfig.builder().setMsAzureValueSubAttributeWorkaroundActive(true).build();
+```
