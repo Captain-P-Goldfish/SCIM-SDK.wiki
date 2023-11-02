@@ -109,6 +109,38 @@ else
 }
 ```
 
+
+
+#### Send a list get-all request (@since 1.19.0)
+
+```java
+String endpointPath = EndpointPaths.USERS; // holds the value "/Users"
+ServerResponse<ListResponse<User>> response = scimRequestBuilder.list(User.class, endpointPath)
+                                                                  .filter("username", Comparator.CO, "ai")
+                                                                     .and("locale", Comparator.EQ, "EN")
+                                                                  .build()
+                                                                  .sortBy("username")
+                                                                  .sortOrder(SortOrder.DESCENDING)
+                                                                .post() // http method to use (get or post)
+                                                                .getAll(); // <- available since 1.19.0
+if (response.isSuccess()) 
+{
+  ListResponse<User> returnedUserList = response.getResource();
+  // do something with it
+}
+else if(response.getErrorResponse() == null)
+{
+  // the response was not an error response as described in RFC7644
+  String errorMessage = response.getResponseBody();
+}
+else
+{
+  ErrorResponse errorResponse = response.getErrorResponse();
+  // do something with it
+}
+```
+
+
 #### Send an update request
 
 ```java
