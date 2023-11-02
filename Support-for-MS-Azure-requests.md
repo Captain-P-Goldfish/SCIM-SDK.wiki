@@ -161,6 +161,8 @@ The support for direct `resource-value` insertion as MS Azure represents it is l
 
 ## Support for MsAzure outer-bracket filter notation
 
+SCIM filtering is defined here: https://datatracker.ietf.org/doc/html/rfc7644#section-3.4.2.2
+
 MsAzure uses the following filter-notation that is not defined by SCIM: 
 ```
 emails[primary eq true].value eq "my@email.de"
@@ -173,3 +175,80 @@ emails.primary eq true and emails.value eq "my@email.de"
 ```
 The MsAzure expression is automatically resolved to a logical and-operation to match the correct results.
 It is not needed to activate this workaround explicitly it is supported without doing any configurations.
+
+## Support for MsAzure nested patch-attribute-value
+
+Patch operatios are defined here: https://datatracker.ietf.org/doc/html/rfc7644#section-3.5.2
+
+MsAzure creates patch requests in the following style
+```json
+{
+   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+   "Operations" : [ {
+   "path" : "roles",
+   "op" : "add",
+   "value": [
+            {
+                "value": "{\"id\":\"827f0d2e-be15-4d8f-a8e3-f8697239c112\",\"value\":\"DocumentMgmt-Admin\",\"displayName\":\"DocumentMgmt Admin\"}"
+            },
+            {
+                "value": "{\"id\":\"8ae06bd4-35bb-4fcd-977e-14e074ad1192\",\"value\":\"Admin\",\"displayName\":\"Admin\"}"
+            }
+   }]
+}
+```
+
+this patch-request has a nested `value`-attribute that does not belong there. The patch operation should look like this:
+
+```json
+
+{
+   "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+   "Operations" : [ {
+   "path" : "roles",
+   "op" : "add",
+   "value" : [ {
+          "id":"827f0d2e-be15-4d8f-a8e3-f7697239c112",
+          "value":"DocumentMgmt-BuyerAdmin",
+          "displayName":"DocumentMgmt BuyerAdmin"
+         },
+         {
+          "id":"8ae06bd4-35bb-4fcd-977e-12e074ad1192",
+          "value":"Buyer-Admin",
+          "displayName": "Buyer Admin"
+         }]
+   }]
+}
+```
+
+You can activate a fix for this type of expression by activating a workaround that will repair this type of expression:
+```java
+PatchConfig.builder().activateMsAzureValueSubAttributeWorkaround(true).build();
+```
+see also: https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/516
+
+## Support for MsAzure patch-filter-expression
+
+MsAzure may send a patch request of the following kind:
+```json
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+  ],
+  "Operations": [
+    {
+      "op": "add",
+      "path": "emails[type eq \"work\"].value",
+      "value": "godfrey_stiedemann@vonruedenmueller.com"
+    }
+  ]
+}
+```
+
+This request has no problems in it, but the actual problem is what MsAzure is expecting as result. MsAzure expects the `email` that has a `type` with value `work` to be updated with the given value. Up to this point everything is fine. But what if the attribute does not exist? MSAzure expects the attribute to be created if it does not exist. RFC7644 defines an error message for this case of type `invalidPath` (https://datatracker.ietf.org/doc/html/rfc7644#section-3.12). You can activate a workaround that will rebuild this patch request in a way that it is handled just as MsAzure is expecting it:
+
+```java
+PatchConfig.builder().setMsAzureFilterWorkaroundActive(true).build();
+```
+
+see also: https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/416
