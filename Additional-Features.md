@@ -13,7 +13,7 @@ It is now possible to add default values to `SchemaAttributes`:
       "multiValued": false,
       "required": false,
       "caseExact": false,
-      "defaultValue": "EN"
+      "defaultValue": "EN"    <-- default value
     }
 ```
 
