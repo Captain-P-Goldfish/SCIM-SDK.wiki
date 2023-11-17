@@ -4,17 +4,17 @@ this project comes with some additional features not directly defined by RFC7643
 It is now possible to add default values to `SchemaAttributes`:
 ```json
 {
-  "name" : "string",
-  "type" : "string",
-  "description" : "test",
-  "mutability" : "readWrite",
-  "returned" : "default",
-  "uniqueness" : "none",
-  "multiValued" : false,
-  "required" : true,
-  "caseExact" : false,
-  "defaultValue" : "world"    <--- with default value
-}
+      "name": "preferredLanguage",
+      "type": "string",
+      "description": "Indicates the User's preferred written or\nspoken language.  Generally used for selecting a localized user interface; e.g., 'en_US' specifies the language English and country",
+      "mutability": "readWrite",
+      "returned": "default",
+      "uniqueness": "none",
+      "multiValued": false,
+      "required": false,
+      "caseExact": false,
+      "defaultValue": "EN"
+    }
 ```
 
 you can also set the default value during runtime:
