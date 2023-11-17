@@ -1,3 +1,35 @@
+## Support for special filter-expression (@since 1.20.0)
+
+If you have a simple array attribute definition like: 
+
+```json
+    {
+      "name": "myArray",
+      "type": "string",
+      "description": "a simple array with some values.",
+      "mutability": "readWrite",
+      "returned": "default",
+      "uniqueness": "none",
+      "multiValued": true,
+      "required": false,
+      "caseExact": false
+    }
+```
+
+You can remove a specific value from this array with the following patch-filter expression:
+
+```json
+{
+  "schemas" : [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+  "Operations" : [ {
+    "path" : "myArray[value eq \"world\"]",
+    "op" : "remove"
+  } ]
+}
+```
+
+
+
 ## `Behaviour changed since 1.12.0`
 Due to the issues [#200](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/200) and [#201](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/201) several bugs and unwanted behaviour was discovered within patch operations. The primary change is that a bad request will be returned if a "path" within a patch operation has no matching targets. There are still some exceptions though as the following:
 ```
