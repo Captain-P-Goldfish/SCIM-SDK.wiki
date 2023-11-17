@@ -25,6 +25,16 @@ SchemaAttribute schemaAttribute = resourceType.getSchemaAttribute("preferredLang
 schemaAttribute.setDefaultValue("EN");
 ```
 
+You can then control when the default value should be set by using the `ServiceProvider` object:
+
+```java
+serviceProvider.setUseDefaultValuesOnRequest(true);
+serviceProvider.setUseDefaultValuesOnResponse(true);
+```
+
+by default both values are set to true.
+
+
 ## the `attributes` parameter
 the `attributes` parameter can be used to define attributes that must be returned by the service provider. This must e.g. be used if a schema definition defines attributes that have a `returned` value of `request`. These attributes will only be returned if the client directly asks for them. But defining the `attributes` parameter just to get the attributes with the `returned` value of `request` would lead the service provider into the position that only the minimal set should be returned which are all attributes with a `returned` value of `always` plus the attributes defined in the `attributes` parameter. To make this problem easier for you it is possible to add the resource-uri into the `attributes` parameter which will then return the full dataset, e.g.:  **urn:ietf:params:scim:schemas:core:2.0:User**
 
