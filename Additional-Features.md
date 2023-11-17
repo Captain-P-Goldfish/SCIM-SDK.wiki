@@ -1,5 +1,30 @@
 this project comes with some additional features not directly defined by RFC7643 or RFC7644.
 
+## default-values (**@since 1.20.0**)
+It is now possible to add default values to `SchemaAttributes`:
+```json
+{
+  "name" : "string",
+  "type" : "string",
+  "description" : "test",
+  "mutability" : "readWrite",
+  "returned" : "default",
+  "uniqueness" : "none",
+  "multiValued" : false,
+  "required" : true,
+  "caseExact" : false,
+  "defaultValue" : "world"    <--- with default value
+}
+```
+
+you can also set the default value during runtime:
+
+```java
+resourceType = resourceEndpoint.registerEndpoint(new UserEndpointDefinition(userHandler));
+SchemaAttribute schemaAttribute = resourceType.getSchemaAttribute("preferredLanguage");
+schemaAttribute.setDefaultValue("EN");
+```
+
 ## the `attributes` parameter
 the `attributes` parameter can be used to define attributes that must be returned by the service provider. This must e.g. be used if a schema definition defines attributes that have a `returned` value of `request`. These attributes will only be returned if the client directly asks for them. But defining the `attributes` parameter just to get the attributes with the `returned` value of `request` would lead the service provider into the position that only the minimal set should be returned which are all attributes with a `returned` value of `always` plus the attributes defined in the `attributes` parameter. To make this problem easier for you it is possible to add the resource-uri into the `attributes` parameter which will then return the full dataset, e.g.:  **urn:ietf:params:scim:schemas:core:2.0:User**
 
