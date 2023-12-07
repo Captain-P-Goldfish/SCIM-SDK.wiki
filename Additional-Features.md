@@ -38,6 +38,18 @@ by default both values are set to true.
 ## the `attributes` parameter
 the `attributes` parameter can be used to define attributes that must be returned by the service provider. This must e.g. be used if a schema definition defines attributes that have a `returned` value of `request`. These attributes will only be returned if the client directly asks for them. But defining the `attributes` parameter just to get the attributes with the `returned` value of `request` would lead the service provider into the position that only the minimal set should be returned which are all attributes with a `returned` value of `always` plus the attributes defined in the `attributes` parameter. To make this problem easier for you it is possible to add the resource-uri into the `attributes` parameter which will then return the full dataset, e.g.:  **urn:ietf:params:scim:schemas:core:2.0:User**
 
+### Change of Behaviour (@since 1.21.0)
+
+SCIM defines the `attributes` and the `excludedAttribute` parameters as mutually excluded. The SCIM SDK has removed this limitation due to a specific feature that was added with version 1.21.0. 
+It is possible to use the schema-URIs of a specific resource (this includes schema-extensions) to request the whole attribute-set of a schema.
+Why should I do this?
+- In some cases you have specific attributes with a `returned`-value of `request`. Such attributes are only returned if explicitly requested by the attributes parameter. But if you do so, attributes with a `returned`-value of `default` will not be returned anymore. If you want to get the whole resource including the attributes that were just requested you can now use the schemas URI as identifier that will be resolved into the whole attributes-set of the resource. 
+- With this feature the `excludedAttributes` becomes more interesting.
+You can now access the whole set of a resource and exclude specific attributes. The `excludedAttributes`-parameter gets precedence before the `attributes`-parameter if both are used together.
+
+There is one more change in behaviour. If you use the `attributes`-parameter non requested attributes with a `returned`-value of `default` will not be returned anymore except for attributes that are `required`. An example would be the `userName` of the users schema. In previous versions the `userName` was removed from the response if the `attributes`-parameter was used and did not contain the `userName`-attribute. To remove required-attributes from the response you will need to use the `excludedAttributes`-parameter
+
+
 ## Auto filtering
 normally a framework like this will not be able to filter your resources because the resources are stored within a database and if this is the case you are discouraged to use this feature. But if you may have simple resource set that does not exceed a certain size and is kept in an in memory map or something similiar you may activate the `autoFiltering` feature. `autoFiltering` is a feature that can be enabled per resource type. If you called the registration method `resourceEndpoint.registerEndpoint(endpointDefinition)` you will receive a `ResourceType` instance on which you may enable this feature. 
 
