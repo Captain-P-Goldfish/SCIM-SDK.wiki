@@ -40,7 +40,7 @@ the `attributes` parameter can be used to define attributes that must be returne
 
 ### Change of Behaviour (@since 1.21.0)
 
-SCIM defines the `attributes` and the `excludedAttribute` parameters as mutually excluded. The SCIM SDK has removed this limitation due to a specific feature that was added with version 1.21.0. 
+SCIM defines the `attributes` and the `excludedAttribute` parameters as mutually exclusive. The SCIM SDK has removed this limitation due to a specific feature that was added with version 1.21.0. 
 It is possible to use the schema-URIs of a specific resource (this includes schema-extensions) to request the whole attribute-set of a schema.
 Why should I do this?
 - In some cases you have specific attributes with a `returned`-value of `request`. Such attributes are only returned if explicitly requested by the attributes parameter. But if you do so, attributes with a `returned`-value of `default` will not be returned anymore. If you want to get the whole resource including the attributes that were just requested you can now use the schemas URI as identifier that will be resolved into the whole attributes-set of the resource. 
