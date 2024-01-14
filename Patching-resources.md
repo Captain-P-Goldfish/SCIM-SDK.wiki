@@ -30,6 +30,16 @@ You can remove a specific value from this array with the following patch-filter 
 
 
 
+## Ignore unknown attributes (@since 1.19.0)
+
+Patch requests are defined to fail if a target-attribute in the patch-request does not exist. The request should fail with a status of 400 and a scimType of `invalidPath`. This behaviour can be toggled with a configuration option that tells the patch-handler to simply ignore unknown attributes.
+
+```java
+PatchConfig.builder().setIgnoreUnknownAttribute(true).build();
+```
+
+
+
 ## `Behaviour changed since 1.12.0`
 Due to the issues [#200](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/200) and [#201](https://github.com/Captain-P-Goldfish/SCIM-SDK/issues/201) several bugs and unwanted behaviour was discovered within patch operations. The primary change is that a bad request will be returned if a "path" within a patch operation has no matching targets. There are still some exceptions though as the following:
 ```
@@ -541,11 +551,3 @@ In the standard resources defined in RFC7643 "User" and "Group" you will not fin
 * "multivalued.stringarray" **not** present
   * a bad request is returned with scimType 'no_target'
   
-
-## Ignore unknown attributes (@since 1.19.0)
-
-Patch requests are defined to fail if a target-attribute in the patch-request does not exist. The request should fail with a status of 400 and a scimType of `invalidPath`. This behaviour can be toggled with a configuration option that tells the patch-handler to simply ignore unknown attributes.
-
-```java
-PatchConfig.builder().setIgnoreUnknownAttribute(true).build();
-```
