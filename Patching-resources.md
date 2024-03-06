@@ -1,3 +1,90 @@
+## Catch Patch-Operations and handle them manually (@since 1.22.0)
+
+Patch is normally handled as described in the Note-block here: [How Patch is handled:](https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/Patching-resources#how-patch-is-handled)
+
+With version 1.22.0 it is possible to interfere with this implementation and to catch the different patch-operations. Doing so has just one disadvantage: The `RequestValidator#validateUpdate(...)` will not be called for this request if you do so.
+
+**Why should I do this?**
+
+Because you might get a lot of performance boost if you have e.g. large groups with thousands of members. Normally the `getResource`-method would be called that retrieves all members than the members are modified and passed to the `updateResource`-method that will update all members. Now you can react to `patch`-add/remove/replace operations and directly add a member without reading the other members and checking if other members are still present and/or modified.
+This is of course not restricted to members. You can do this with each patch-operation. For patch operations you do not want to handle manually you can still simply call the super-method of the default implementation.
+
+**How can I do this?**
+
+The `ResourceHandler` implementation does now define a new method:
+
+```java
+/**
+   * Retrieves a handler that is able to apply single
+   * {@link de.captaingoldfish.scim.sdk.common.request.PatchRequestOperation}s to a resource. The lifetime of
+   * the returned implementation will end after all patch-operations were applied to the resource and the
+   * {@link PatchOperationHandler#doAfter()} method was called.
+   *
+   * @param context the current SCIM request context
+   * @return the patch-handler implementation that applies specific patch-operation to the current resource
+   */
+  public PatchOperationHandler<T> getPatchOpResourceHandler(String resourceId, Context context)
+  {
+    return new DefaultPatchOperationHandler<>(type, serviceProvider.getPatchConfig(), resourceType, context);
+  }
+```
+
+Override the `DefaultPatchOperationHandler`. It defines several methods that can be used to handle patch-operations. I tried to make it as easy as possible for you by defining several different methods that accept different kinds of patch-operations. Each method is thoroughly documented with examples what kind of operations are handled in the corresponding method:
+
+```java
+// only called if an extension is completely removed with a patch-operation
+public boolean handleOperation(String id, RemoveExtensionRefOperation patchOperation);
+
+// for simple-attributes and complex-sub-attributes only
+public boolean handleOperation(String id, SimpleAttributeOperation patchOperation);
+
+// for simple-multivalued-attributes
+public boolean handleOperation(String id, MultivaluedSimpleAttributeOperation patchOperation);
+
+// called if a complete complex-attribute is removed. E.g. remove `name` from the user-schema
+public boolean handleOperation(String id, RemoveComplexAttributeOperation patchOperation);
+
+// for operations that directly reference multivalued-complex-attributes
+public boolean handleOperation(String id, MultivaluedComplexAttributeOperation patchOperation);
+
+// for attributes that directly reference multivalued-complex-simple-sub-attributes
+public boolean handleOperation(String id, MultivaluedComplexSimpleSubAttributeOperation patchOperation);
+
+// for attributes that directly reference multivalued-complex-multivalued-sub-attributes
+public boolean handleOperation(String id, MultivaluedComplexMultivaluedSubAttributeOperation patchOperation);
+```
+
+Please check the method documentations from the sources to get examples and a thorough explanation.
+
+Also there are two more methods that require explanation:
+
+```java
+public T getPatchedResource(String id);
+
+public T getUpdatedResource(...);
+```
+
+The first method `getPatchedResource` is  used by the default-patch-implementation to get the current resource and to apply the patch operations to this result.
+
+The method `getUpdatedResource` must either return the full patched resource or simply `null`. If null is returned the patch-endpoint will return a responseCode of `204 (No Content)` and if a resource is returned the endpoint will return a responseCode of `200` with the given resourceNode.
+
+## Adding and modifying custom Patch Workarounds (@since 1.22.0)
+
+You can now access the `ArrayList` that contains the implementations for repairing and modifying patch-requests.
+```java
+public class ResourceEndpoint 
+{
+  ...
+  @Getter
+  private final List<Supplier<PatchWorkaround>> patchWorkarounds = new ArrayList<>();
+  ...
+}
+
+resourceEndpoint.getPatchWorkarounds()
+```
+
+You can remove existing patch-workarounds change the order of handling (handled from index `0` to `n`) and add your own customized workarounds if needed. Simply implement a new subtype of `PatchWorkaround` and add it.
+
 ## Support for special filter-expression (@since 1.20.0)
 
 If you have a simple array attribute definition like: 
