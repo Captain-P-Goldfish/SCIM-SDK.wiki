@@ -1,6 +1,6 @@
 SCIM defines a filter-language that is used to filter for resources. This chapter will explain how the `FilterNode`-implementation that is passed to the `ResourceHandler` can be utilized.
 
-The `FilterNode` is built in a tree-like structure that determines how the expression should be resolved and it has exactly 5 relevant usecase implementations:
+The `FilterNode` is a built in a tree-like structure that determines how the expression should be resolved and it has exactly 5 relevant usecase implementations:
 
 1. AndExpressionNode
 2. OrExpressionNode
